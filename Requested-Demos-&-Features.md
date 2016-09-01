@@ -1,5 +1,4 @@
-#Welcome to the fin-hypergrid wiki!
-For now we will use this to aggregate a list of features that may be a great addition to Fin-Hypergrid
+Behold is list of features that may be a great addition to Fin-Hypergrid
 
 ##Features
 - autopersist layouts
