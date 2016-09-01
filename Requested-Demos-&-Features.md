@@ -1,10 +1,10 @@
-Behold is list of features that may be a great addition to Fin-Hypergrid
-
 ##Features
 - autopersist layouts
 - visual queue for nested sort
-- local storage for layout values
 - add ink effects
 - mobile support
 - instant edit
+
+##Demos of
+- local storage for layout values
 - support expandable sub-content
