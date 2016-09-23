@@ -40,7 +40,7 @@
 ```
 
 It will look like this
-<img src="images/README/simple.png">
+<img src="fin-hypergrid/images/README/simple.png">
 
 Click [here](http://openfin.github.io/fin-hypergrid/demo/minimal.html) to see the live demo.
 and That's it!
