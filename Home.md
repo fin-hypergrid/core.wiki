@@ -9,11 +9,10 @@
  
 ### Initialize the Grid and Binding data
  Initializing the grid is as simple as providing the CSS selector for HTML element to contain the grid.
- Binding data is as simple as providing a congruent array of objects
- The full list of options that can be passed to the constructor can be found [here](http://openfin.github.io/fin-hypergrid/doc/Hypergrid.html)
- In addition, while not necessary, we have introduced our first api call addProperties (a member of [the Hypergrid singleton](http://openfin.github.io/fin-hypergrid/doc/Hypergrid.html)),
- which directly affect the grid [properties](http://openfin.github.io/fin-hypergrid/doc/module-defaults.html), the majority of which are related to its rendering.
+ Binding data is as simple as providing a congruent array of objects.
  
+The full list of options that can be passed to the constructor can be found [here](http://openfin.github.io/fin-hypergrid/doc/Hypergrid.html)
+
 ```html
  <!doctype html>
  <html>
