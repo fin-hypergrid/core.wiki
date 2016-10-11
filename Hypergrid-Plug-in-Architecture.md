@@ -152,6 +152,10 @@ function install(grid) {
 
 Yet another solution is to include Hypergrid in your build so that you can freely `require()` its objects. This of course has the downside that all of Hypergrid will end up in your build which is not ideal.
 
+#### The `mixIn` method
+
+The following examples make use of a method called `mixIn` which seems to be available on the grid object. Actually, it is defined in fin-hypergrid/src/Base.js, making it available on the prototypes (and hence the instances) of many Hypergrid "classes."
+
 #### Example A
 
 Typical simple API might look like this:
@@ -230,7 +234,6 @@ var myComplexPlugin = {
 ```javascript
 function HyperPlugin(grid) {
     this.grid = grid;
-    Object.getPrototypeOf(grid).mixIn(require('./mix-ins/grid')); // optional
 }
 
 Hyperfilter.prototype.name: 'HyperPlugin';
@@ -238,6 +241,20 @@ Hyperfilter.prototype.prop: ...;
 Hyperfilter.prototype.minRowCount: function() { return this.grid.getRowCount(); };
 ```
 
-When the above plugin is installed, HyuperPlugin is instantiated, and the new object is saved in `myGrid.plugins.hyperPlugin`. You can then call on `myGrid.plugins.hyperPlugi.minRowCount()`.
+When the above plugin is installed, HyuperPlugin is instantiated, and the new object is saved in `myGrid.plugins.hyperPlugin`. You can then call on the plug-in like this:
 
-(The `mixIn()` call above is irrelevant; it is just there to demonstrate that mixing in another API is also possible.)
+```javascript
+myGrid.plugins.hyperPlugi.minRowCount()`
+```
+
+Note by the way how the first character of the name is always forced to lower case.
+
+Note that no mix-in was needed, although you could also mix-in code from the constructor if you wanted to:
+
+```javascript
+function HyperPlugin(grid) {
+    this.grid = grid;
+    grid.mixIn(require('./mix-ins/grid')); // instance mix-in
+    Object.getPrototypeOf(grid.behavior).mixIn(require('./mix-ins/behavior')); // prototype mix-in
+}
+```
