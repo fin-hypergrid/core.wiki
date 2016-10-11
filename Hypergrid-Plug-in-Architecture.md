@@ -28,6 +28,8 @@ There are two basic types of plug-ins:
   * May have a `preinstall` method.
   * (If it happens to have an `install` method, it is ignored for installation purposes.)
 
+### Installation
+
 Each plug-in is installed as follows:
 
 1. _Before_ grid initialization (before the grid's daughter objects have been instantiated)
@@ -44,7 +46,7 @@ Each plug-in is installed as follows:
 
 A flexible plug-in can be written to decide at run-time whether to install shared or instance by implementing both `preinstall` and `install` methods. The decision logic might check an installation option to make the determination. See below for an example.
 
-### Implicit installation
+#### Implicit installation
 
 Simply pass a `plugins` option to the Hypergrid constructor with a list of plug-ins:
 
@@ -55,7 +57,7 @@ var myGrid = new Hypergrid({ plugins: plugins });
 
 That's it; you're done! Hypergrid calls its `installPlugins` method which does all the heavy lifting. This method is called twice, once before grid initialization and again after grid initialization.
 
-### Explicit installation
+#### Explicit installation
 
 For finer control, you could call `installPlugins` yourself before and/or after Hypergrid instantiation. The following accomplishes exactly the same thing as the implicit installation described above.
 
@@ -109,7 +111,11 @@ The `pluginSpec` mentioned above is actually just a jsdoc typedef name. It takes
 
 ### Example plug-in installation spec
 
-A plug-in installation spec consists of either a single plug-in spec, or a list of 0 or more plug-in specs. The following example is a spec that lists eight plug-ins (the term "args" in the comments means "additional installation arguments"):
+A plug-in _installation spec_ consists of either a single _plug-in spec,_ or a list of 0 or more such plug-in specs.
+
+#### Example
+
+_The term "args" in the comments below means "additional installation arguments."_
 
 ```javascript
 var plugins = [
