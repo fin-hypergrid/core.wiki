@@ -4,15 +4,15 @@ Plug-ins (or "add-ons") are basically mix-ins; there is no real plug-in "archite
 
 ### Where found
 
-Plug-ins currently live in the `add-ons` folder and are not part of Hypergrid "core," _i.e.,_ not part of the browserfied build on the CDN (http://openfin.github.io/fin-hypergrid/build/hypergrid.js).
+Plug-ins currently live in the `add-ons` folder and are not part of Hypergrid "core," _i.e.,_ not part of the [browserfied build](http://openfin.github.io/fin-hypergrid/build/hypergrid.js) on the CDN.
 
 ### Single `.js` file _vs._ npm module
 
-Plug-ins, like Hypergrid itself, are reduced by a build process (using [Browserify](http://browserify.org/)) to a single `.js` file and output to the http://openfin.github.io/fin-hypergrid/build as both "dev" and "min" (uglified; no source map) versions. From there they can be referenced in a `<script>` tag.
+Plug-ins, like Hypergrid itself, are reduced by a build process (using [Browserify](http://browserify.org/)) to a single `.js` file and output to the [build folder](http://openfin.github.io/fin-hypergrid/build) as both [dev](http://openfin.github.io/fin-hypergrid/build/hypergrid.js) and [min](http://openfin.github.io/fin-hypergrid/build/hypergrid.min.js) (minified; no source map) versions. From there they can be referenced in a `<script>` tag's `src` attribute.
 
-However, also like Hypergrid, they are _also_ npm modules which you, as the application developer, can "require" into your own browserified build. (None of them have been published yet, however, and we have not decided which ones we will publish and which we will simply leave as sample code.)
+However, also like Hypergrid, they are also [npm modules](https://docs.npmjs.com/getting-started/what-is-npm) which you, as the application developer, can "require" into your own browserified build. (None of them have been published yet, however, and we have not decided which ones we will publish and which we will simply leave as sample code. In the meantime you can use them as local npm modules.)
 
-The npm module approach has several advantages, starting with the fact that your code will be reduced to a single file, requiring a single `<script>` tag (as opposed to separate `<script>` tags for all your files and plug-ins).
+The npm module approach has several advantages, starting with the fact that your code will be reduced to a single file, requiring a single `<script>` tag (as opposed to separate `<script>` tags for all your files and plug-ins). (By long-standing convention, web pages read script files sequentially by default. This can obviously impact the page's load time. Even when marked as asynchronous, browsers typically can only read up to four files at a time.)
 
 ### Types of plug-ins
 
@@ -20,7 +20,7 @@ There are two basic types of plug-ins, consisting of:
 * A simple API - a plain object
 * An object API - an object constructor
 
-Either API may have a `name` (or `$$CLASS_NAME`) property.
+Either API may have a `name`; or a `$$CLASS_NAME` property; or may be unnamed.
 
 The simple API type of plug-in may be:
 * A _shared plug-in_ which has a `preinstall` method and whose logic is intended to be available to all grids on the page.
