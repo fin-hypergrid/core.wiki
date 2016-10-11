@@ -34,7 +34,9 @@ Each simple API plug-in is installed by calling its `preinstall` and `install` m
    * First arg: `myGrid` (a grid instance; see examples)
    * Additional args: Same args as in first call
 
-Plug-ins can be written to be either shared or instance by implementing both `preinstall` and `install` methods and deciding at run-time which installation to perform. The decision logic might check an installation option to make the determination. See below for an example.
+A plug-in typically will implement one method or the other, depending on whether it is to be installed shared or instance.
+
+A flexible plug-in can be written to decide at run-time whether to install shared or instance by implementing both `preinstall` and `install` methods. The decision logic might check an installation option to make the determination. See below for an example.
 
 #### Object API plug-ins
 
@@ -109,24 +111,99 @@ The `pluginSpec` mentioned above is actually just a jsdoc typedef name. It takes
 
 ### Example plug-in installation spec
 
-A plug-in installation spec consists of either a single plugin spec, or a list of 0 or more plug-in specs. The following example is a spec that lists 8 plug-ins:
+A plug-in installation spec consists of either a single plugin spec, or a list of 0 or more plug-in specs. The following example is a spec that lists eight plug-ins (the term "args" in the comments means "additional installation arguments"):
 
 ```javascript
 var plugins = [
     undefined, // no-op
     [], // also a no-op
-    require('plugin1'), // plug-in reference sans name override and installation arguments
-    [require('plugin2')], // plug-in reference sans name override and installation arguments
+    require('plugin1'), // plug-in reference sans name override and args
+    [require('plugin2')], // plug-in reference sans name override and args
     ['myPlugin3', require('plugin3')], // plug-in reference with name override
     [require('plugin4'), 42], // plug-in reference with single installation argument
-    ['myPlugin5', require('plugin5'), 42, 'hello'], // plug-in reference with name override and multiple installation arguments
-    [require('plugin6'), { shared: true }], // plug-in with an `options` hash as its only installation argument
+    ['myPlugin5', require('plugin5'), 42, 'hello'], // plug-in reference with name override and multiple args
+    [require('plugin6'), { shared: true }], // plug-in with an `options` hash as its only arg
 ];
 ```
 
 Notes:
 
-* `plugin1` and `plugin2` may or may not have built-in names. References to named instance plug-ins are saved in `myGrid.plugins`; references to named shared plug-ins are saved in in `Hypergrid.plugins`; references to unnamed plug-ins are not saved.
-* `plugin3` may or may not have a built-in name but it doesn't matter because its name is overridden (with "myPlugin3").
+* `plugin1` and `plugin2` may or may not have implicit names.
+* `plugin3` may or may not have an implicit name but it doesn't matter because its name is overridden (with "myPlugin3").
 * `plugin4` and `plugin5` demonstrate additional installation arguments.
 * `plugin6` demonstrates the more typical case of an `options` hash as the only additional installation argument. Semantically, the intent in this example is to tell the plug-in to install itself as a shared plug-in. Note however that plug-ins are not guaranteed to have an `options` argument; and when they do they may or may not respect a `shared` option. It is up to the application developer to understand each plug-in's specifications.
+
+### Plugin development
+
+#### Example A
+
+Typical simple API might look like this:
+
+```javascript
+'use strict';
+
+var myPlugin = {
+    member1: ...,
+    member2: ...,
+    member3: ...
+};
+
+Object.defineProperty(myPlugin, 'install', { value: installer }); // non-enumerable
+
+function installer(grid) {
+    grid.mixIn(this);
+}
+
+module.exports = myPlugin;
+```
+
+The point of making the `install` method non-enumerable by using `Object.defineProperty` is so that it won't itself be mixed into the grid instance.
+
+The above implementation can be made to install as a shared plug-in (to the prototype) simply by changing `'install'` to `'preinstall'`. In that case, `installer` will be called with `Hypergrid.prototype` instead of the grid instance. Note that the `this` in `installer` is always going to be `myPlugin` (which you could specify instead).
+
+#### Example B: Deciding "shared" at run-time
+
+```javascript
+'use strict';
+
+var myPlugin = {
+    member1: ...,
+    member2: ...,
+    member3: ...
+};
+
+Object.defineProperties(myPlugin, { // non-enumerable methods
+    preinstall: { value: function(grid, shared) { if (shared) { grid.mixIn(this); } } },
+    install: { value: function(grid, shared) { if (!shared) { grid.mixIn(this); } } },
+});
+
+module.exports = myPlugin;
+```
+
+This expects one additional installation argument, `shared`, which should be `true` or `false`. The following example supplies this additional argument, installing the `myPlugin` plug-in as shared (because `shared` is `true`):
+
+```javascript
+var shared = true;
+var plugins = [ require('myplugin'), shared ];
+var myGrid = new Hypergrid({ plugins: plugins });
+```
+
+#### Example C: Complex plugin
+
+Plug-in installers can be much richer, for example by mixing into various objects:
+
+```javascript
+var myComplexPlugin = {
+    install: function(grid) {
+        grid.mixIn({
+            /* grid members go here */
+        };
+        grid.mixIn.call(grid.behavior, {
+            /* behavior members go here */
+        };
+        grid.mixIn.call(grid.dataModel, ({
+            /* dataModel members go here */
+        };
+    }
+};
+```
