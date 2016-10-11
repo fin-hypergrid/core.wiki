@@ -135,9 +135,11 @@ Notes:
 
 ### Plugin development
 
-Plug-ins using `require()` must be browserified in order to be read in by your page using `<script>` tags. There are a number of caveats to be aware of with this paradigm. Consider `require()`ing your plug-ins instead and building your app with Browserify. This will not, however, help if you want to `require()` the Hypergrid object or its prototype or any of Hypergrid's internal "classes."
+Plug-ins using `require()` must be browserified in order to be read in by your page using `<script>` tags. There are a number of caveats to be aware of with this paradigm. Attempts to `require()`ing anything that Hypergrid also requires (including the `Hypergrid` object or its prototype or any of Hypergrid's internal "classes") will create a copy inside the plug-in's build. Besides the size issues, these objects are distinct copies, which is often problematic.
 
-One solution is to reference the `grid` parameter to get access to the `Hypergrid` prototype, its constructor, and its properties (which include references to many of Hypergrid's internal "classes"):
+Consider `require()`ing your plug-ins (instead of including their build files with `<script>` tags); and building your app with Browserify.
+
+Another somewhat less elegant solution, at least for referencing Hypergrid objects, is to reference the `grid` parameter to get access to the `Hypergrid` prototype, its constructor, and its properties (which include references to many of Hypergrid's internal "classes"):
 
 ```javascript
 function install(grid) {
@@ -148,7 +150,7 @@ function install(grid) {
 }
 ```
 
-Another entirely reasonable solution is to include Hypergrid in your build so that you can freely `require()` its objects.
+Yet another solution is to include Hypergrid in your build so that you can freely `require()` its objects. This of course has the downside that all of Hypergrid will end up in your build which is not ideal.
 
 #### Example A
 
