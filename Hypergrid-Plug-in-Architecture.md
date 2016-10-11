@@ -18,33 +18,31 @@ The npm module approach has several advantages, starting with the fact that your
 
 There are two basic types of plug-ins:
 
-* _simple API_ plug-ins - These are plain objects, each with a `preinstall` and/or an `install` method.
-* _object API_ plug-ins - These are functions which are treated as object constructors.
+* _simple API_ plug-ins
+  * These are plain objects
+  * May have a `preinstall` method
+  * May have an `install` method
+  * Must have one of the above; may have both.
+* _object API_ plug-ins
+  * These are functions which are treated as object constructors.
+  * May have a `preinstall` method.
+  * (If it happens to have an `install` method, it is ignored for installation purposes.)
 
-#### Simple API plug-ins
-
-Each simple API plug-in is installed by calling its `preinstall` and `install` methods as follows:
+Each plug-in is installed as follows:
 
 1. _Before_ grid initialization (before the grid's daughter objects have been instantiated)
-   * Calls `preinstall` method
+   * Call `preinstall` method
    * First arg: `Hypergrid.prototype` (see examples)
    * Additional args: Custom args per plug-in requirements
+   * A reference to the shared plug-in, if it has a name, is held in the `Hypergrid.plugins` dictionary.
 2. _After_ grid initialization (after all the grid's daughter objects have been instantiated)
-   * Calls `install` method
+   * Call `install` method (simple API plug-in)
+   * Call constructor with `new` keyword (object API plug-in).
    * First arg: `myGrid` (a grid instance; see examples)
    * Additional args: Same args as in first call
-
-A plug-in typically will implement one method or the other, depending on whether it is to be installed shared or instance.
+   * A reference to the instance plug-in, if it has a name, is held in the `myGrid.plugins` dictionary.
 
 A flexible plug-in can be written to decide at run-time whether to install shared or instance by implementing both `preinstall` and `install` methods. The decision logic might check an installation option to make the determination. See below for an example.
-
-#### Object API plug-ins
-
-Object API plug-ins are always installed by instantiating them as follows:
-* Instantiated _after_ grid initialization (after all the grid's daughter objects have been instantiated)
-* Called with `new` keyword
-* First arg: `myGrid` (a grid instance; see examples)
-* Additional args: Custom args per plug-in requirements
 
 ### Implicit installation
 
@@ -94,7 +92,7 @@ The simple API or the new object resulting from the object API instantiation is 
 
 If named:
 
-* A reference to each shared plugin is saved in `Hypergrid.plugins`
+* A reference to each shared plug-in is saved in `Hypergrid.plugins`
 * A reference to each instance plug-in is saved in `myGrid.plugins`
 
 If the plug-in is unnamed, no reference is saved.
@@ -111,7 +109,7 @@ The `pluginSpec` mentioned above is actually just a jsdoc typedef name. It takes
 
 ### Example plug-in installation spec
 
-A plug-in installation spec consists of either a single plugin spec, or a list of 0 or more plug-in specs. The following example is a spec that lists eight plug-ins (the term "args" in the comments means "additional installation arguments"):
+A plug-in installation spec consists of either a single plug-in spec, or a list of 0 or more plug-in specs. The following example is a spec that lists eight plug-ins (the term "args" in the comments means "additional installation arguments"):
 
 ```javascript
 var plugins = [
@@ -133,7 +131,7 @@ Notes:
 * `plugin4` and `plugin5` demonstrate additional installation arguments.
 * `plugin6` demonstrates the more typical case of an `options` hash as the only additional installation argument. Semantically, the intent in this example is to tell the plug-in to install itself as a shared plug-in. Note however that plug-ins are not guaranteed to have an `options` argument; and when they do they may or may not respect a `shared` option. It is up to the application developer to understand each plug-in's specifications.
 
-### Plugin development
+### Plug-in development
 
 Plug-ins using `require()` must be browserified in order to be read in by your page using `<script>` tags. There are a number of caveats to be aware of with this paradigm. Attempts to `require()`ing anything that Hypergrid also requires (including the `Hypergrid` object or its prototype or any of Hypergrid's internal "classes") will create a copy inside the plug-in's build. Besides the size issues, these objects are distinct copies, which is often problematic.
 
@@ -209,7 +207,7 @@ var plugins = [ require('myplugin'), shared ];
 var myGrid = new Hypergrid({ plugins: plugins });
 ```
 
-#### Example C: Complex plugin
+#### Example C: Complex plug-in
 
 Plug-in installers can be much richer, for example by mixing into various objects:
 
@@ -241,7 +239,7 @@ Hyperfilter.prototype.prop: ...;
 Hyperfilter.prototype.minRowCount: function() { return this.grid.getRowCount(); };
 ```
 
-When the above plugin is installed, HyuperPlugin is instantiated, and the new object is saved in `myGrid.plugins.hyperPlugin`. You can then call on the plug-in like this:
+When the above plug-in is installed, HyuperPlugin is instantiated, and the new object is saved in `myGrid.plugins.hyperPlugin`. You can then call on the plug-in like this:
 
 ```javascript
 myGrid.plugins.hyperPlugi.minRowCount()`
