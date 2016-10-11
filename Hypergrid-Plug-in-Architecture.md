@@ -16,10 +16,10 @@ The npm module approach has several advantages, starting with the fact that your
 
 ### Types of plug-ins
 
-There are two basic types of plug-ins, consisting of:
+There are two basic types of plug-ins:
 
-* A _simple API_ - a plain object with a `preinstall` and/or an `install` method
-* An _object API_ - an object constructor
+* _simple API_ plug-ins - These are plain objects, each with a `preinstall` and/or an `install` method.
+* _object API_ plug-ins - These are functions which are treated as object constructors.
 
 #### Simple API plug-ins
 
@@ -34,11 +34,13 @@ Each simple API plug-in is installed by calling its `preinstall` and `install` m
    * First arg: `myGrid` (a grid instance; see examples)
    * Additional args: Same args as in first call
 
+Plug-ins can be written to be either shared or instance by implementing both `preinstall` and `install` methods and deciding at run-time which installation to perform. The decision logic might check an installation option to make the determination. See below for an example.
+
 #### Object API plug-ins
 
 Object API plug-ins are always installed by instantiating them as follows:
-* Called with `new` keyword
 * Instantiated _after_ grid initialization (after all the grid's daughter objects have been instantiated)
+* Called with `new` keyword
 * First arg: `myGrid` (a grid instance; see examples)
 * Additional args: Custom args per plug-in requirements
 
@@ -47,36 +49,53 @@ Object API plug-ins are always installed by instantiating them as follows:
 Simply pass a `plugins` option to the Hypergrid constructor with a list of plug-ins:
 
 ```javascript
-var plugins = [...]; // list of plug-ins to install
+var plugins = [...]; // list of plug-ins and/or plugin specs
 var myGrid = new Hypergrid({ plugins: plugins });
 ```
 
-That's it; you're done! Hypergrid calls its `installPlugins` method which does all the heavy lifting. This method is called twice, once both before grid initialization and again after grid initialization.
+That's it; you're done! Hypergrid calls its `installPlugins` method which does all the heavy lifting. This method is called twice, once before grid initialization and again after grid initialization.
 
 ### Explicit installation
 
 For finer control, you could call `installPlugins` yourself before and/or after Hypergrid instantiation. The following accomplishes exactly the same thing as the implicit installation described above.
 
 ```javascript
-var plugins = [...]; // list of plug-ins to install
+var plugins = [...]; // list of plug-ins and/or plugin specs
 Hypergrid.prototype.installPlugins(plugins);
 var myGrid = new Hypergrid(...);
 myGrid.installPlugins(plugins);
 ```
 
-### Additional install arguments
+### Additional installation arguments
 
-Sometimes a plug-in installation will require install options. `installPlugins` passes any additional arguments included in the `pluginSpec`. The typical design pattern is a single additional argument called `options`, a hash of options. See below for an example.
+Plug-in installers have a required first argument that is either the grid instance (constructor or `install` method) or the grid prototype (`preinstall` method).
+
+Sometimes a plug-in installer will have additional installation arguments. Depending on the plug-in, these may be requirements, or may be options. `installPlugins` passes any additional arguments included in the `pluginSpec`.
+
+Typical design patterns for additional arugments include:
+
+* A single additional argument called `options`, a hash of options, some of which may actually be requiured and some of which are true "options."
+* Required additional argument(s) followed by a single additional `options` hash.
+
+See below for an example.
 
 ### API names
+
 The simple API or the new object resulting from the object API instantiation is saved when and only when the API has a name. APIs are named as follows (in priority order):
+
 1. As named in the `pluginSpec`
 2. The _simple API_ object has a `name` property
 3. The instantiated _object API_ object has a `name` or `$$CLASS_NAME` property
 4. Unnamed if none of the above
 
 ### Saving API references
-If named, a reference to each shared plugin is saved in `Hypergrid.plugins` and a reference to each instance plug-in is saved in `this.plugins`. If the plug-in is unnamed, no reference is kept.
+
+If named:
+
+* A reference to each shared plugin is saved in `Hypergrid.plugins`
+* A reference to each instance plug-in is saved in `myGrid.plugins`
+
+If the plug-in is unnamed, no reference is saved.
 
 ### Plug-in specs
 
@@ -86,33 +105,28 @@ The `pluginSpec` mentioned above is actually just a jsdoc typedef name. It takes
 * An array:
    * _Optional:_ Plug-in name (a string).
    * Reference to plug-in API.
-   * _Optional:_ Additional installation parameter(s).
+   * _Optional:_ Additional installation argument(s).
 
-### Example
+### Example plug-in installation spec
 
-Putting it all together:
+A plug-in installation spec consists of either a single plugin spec, or a list of 0 or more plug-in specs. The following example is a spec that lists 8 plug-ins:
 
 ```javascript
 var plugins = [
     undefined, // no-op
     [], // also a no-op
-    require('hypergrid-totals'), // has `preinstall` method (a shared plug-in)
-    [require('hypergrid-group-view'), { includeSorter: true} ]
+    require('plugin1'), // plug-in reference sans name override and installation arguments
+    [require('plugin2')], // plug-in reference sans name override and installation arguments
+    ['myPlugin3', require('plugin3')], // plug-in reference with name override
+    [require('plugin4'), 42], // plug-in reference with single installation argument
+    ['myPlugin5', require('plugin5'), 42, 'hello'], // plug-in reference with name override and multiple installation arguments
+    [require('plugin6'), { shared: true }], // plug-in with an `options` hash as its only installation argument
 ];
 ```
 
-The pluginSpec array defined above can either be passed to the Hypergrid constructor as an option or can be used in an explicit `installPlugins` call:
+Notes:
 
-```javascript
-var myGrid = new Hypergrid({ plugins: plugins });
-```
-
-or
-
-```javascript
-Hypergrid.prototype.installPlugins(plugins); // calls plug-in APIs' `preinstall` methods
-var myGrid = new Hypergrid(...);
-myGrid.installPlugins(plugins); // calls simple APIs' `install` methods; instantiates object APIs
-```
-
-One final note: If you have only one plugin, you may supply the single `pluginSpec` without having to make it an array.
+* `plugin1` and `plugin2` may or may not have built-in names. References to named instance plug-ins are saved in `myGrid.plugins`; references to named shared plug-ins are saved in in `Hypergrid.plugins`; references to unnamed plug-ins are not saved.
+* `plugin3` may or may not have a built-in name but it doesn't matter because its name is overridden (with "myPlugin3").
+* `plugin4` and `plugin5` demonstrate additional installation arguments.
+* `plugin6` demonstrates the more typical case of an `options` hash as the only additional installation argument. Semantically, the intent in this example is to tell the plug-in to install itself as a shared plug-in. Note however that plug-ins are not guaranteed to have an `options` argument; and when they do they may or may not respect a `shared` option. It is up to the application developer to understand each plug-in's specifications.
