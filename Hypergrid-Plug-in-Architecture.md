@@ -135,6 +135,21 @@ Notes:
 
 ### Plugin development
 
+Plug-ins using `require()` must be browserified in order to be read in by your page using `<script>` tags. There are a number of caveats to be aware of with this paradigm. Consider `require()`ing your plug-ins instead and building your app with Browserify. This will not, however, help if you want to `require()` the Hypergrid object or its prototype or any of Hypergrid's internal "classes."
+
+One solution is to reference the `grid` parameter to get access to the `Hypergrid` prototype, its constructor, and its properties (which include references to many of Hypergrid's internal "classes"):
+
+```javascript
+function install(grid) {
+    var hypergridPrototype = Object.getPrototypeOf(grid);
+    var Hypergrid = hypergridPrototype.constructor;
+    var Behavior = Hypergrid.behaviors.Behavior;
+    ...
+}
+```
+
+Another entirely reasonable solution is to include Hypergrid in your build so that you can freely `require()` its objects.
+
 #### Example A
 
 Typical simple API might look like this:
@@ -207,3 +222,20 @@ var myComplexPlugin = {
     }
 };
 ```
+
+#### Example D: Object API plug-in
+
+```javascript
+function HyperPlugin(grid) {
+    this.grid = grid;
+    Object.getPrototypeOf(grid).mixIn(require('./mix-ins/grid')); // optional
+}
+
+Hyperfilter.prototype.name: 'HyperPlugin';
+Hyperfilter.prototype.prop: ...;
+Hyperfilter.prototype.minRowCount: function() { return this.grid.getRowCount(); };
+```
+
+When the above plugin is installed, HyuperPlugin is instantiated, and the new object is saved in `myGrid.plugins.hyperPlugin`. You can then call on `myGrid.plugins.hyperPlugi.minRowCount()`.
+
+(The `mixIn()` call above is irrelevant; it is just there to demonstrate that mixing in another API is also possible.)
