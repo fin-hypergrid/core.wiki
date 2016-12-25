@@ -18,13 +18,13 @@ If you do not provide a schema, one will be derived for you from the JSON data b
 There is another utility function `getSchema()`, which when called explicitly derives a schema for that includes friendlier headers: The headers are derived from the column names, separating words implied by camelCase or hyphens or underscores, and captalizing each resulting word. `getSchema` uses both the `fields.getFiedNames()` and the `fields.titleize()` utility functions.
 
 You provide your schema to one of:
-* The `Hypergrid` constructor
+* The `new Hypergrid()` constructor
 * A `setData()` call
 
 ```javascript
-var grid = Hypergrid({ data: data, schema: getSchema(data) });
+var grid = new Hypergrid({ data: data, schema: getSchema(data) });
 // or:
-var grid = Hypergrid; // and then later:
+var grid = new Hypergrid; // and then later:
 grid.setData({ data: data, schema: getSchema(data) });
 ```
 
@@ -88,7 +88,8 @@ The standard data model can filter data with the `datasaur-filter` is in its dat
 If using the `datasaur-filter` npm module and Browserify:
 ```javascript
 grid.setPipeline([
-    require('datasaur-filter')
+    require('datasaur-filter'),
+    ... // other data transformers
 ]);
 ```
 
@@ -97,14 +98,47 @@ If using the `datasaur-filter.js` build file:
 <script src="http://joneit.github.io/datasaur-indexed/build/edge/datasaur-indexed.js"></script>
 <script src="http://joneit.github.io/datasaur-filter/build/edge/datasaur-filter.js"></script>
 ```
+
+(Note that datasaur-filter depends on datasuar-index.)
+
 ```javascript
 grid.setPipeline([
-    window.datasaur.filter
+    window.datasaur.filter,
+    ... // other data transformers
 ]);
 ```
 
 #### Install the legacy filter plug-in
 
+If using the `fin-hypergrid` npm module and Browserify:
+```javascript
+grid.setPipeline([
+    require('fin-hypergrid/add-ons/hyper-filter'),
+    ... // other data transformers
+]);
+```
+
+If using the `hyper-filter.js` build file:
+```html
+<script src="openfin.github.io/fin-hypergrid/build/add-ons/hyper-filter.js"></script>
+```
+```javascript
+var plugins = [
+   fin.Hypergrid.Hyperfilter,
+   ... // other plug-ins
+];
+```
+
+You provide your `plugins` to one of:
+* The `new Hypergrid()` constructor
+* An `installPlugins()` call
+
+```javascript
+var grid = new Hypergrid({ data: data, ..., plugins: plugins });
+// or:
+var grid = new Hypergrid({ data: data, ... });
+grid.installPlugins(plugins);
+```
 
 #### Create a "filter" data controller
 
