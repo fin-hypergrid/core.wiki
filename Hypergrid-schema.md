@@ -39,7 +39,7 @@ Where to find `getSchema`:
 
 If using the `fin-hypergrid` npm module and Browserify:
 ```javascript
-var getSchema = `require('fin-hypergrid/src/lib/fields.js').getSchema`;
+var getSchema = require('fin-hypergrid/src/lib/fields.js').getSchema;
 ```
 
 If using the `fin-hypergrid.js` build file:
@@ -47,12 +47,12 @@ If using the `fin-hypergrid.js` build file:
 <script src="openfin.github.io/fin-hypergrid/build/fin-hypergrid.js"></script>
 ```
 ```javascript
-var getSchema = `fin.Hypergrid.lib.fields.getSchema`;
+var getSchema = fin.Hypergrid.lib.fields.getSchema;
 ```
 
 #### Custom data model schema
 
-A custom schema is a complete array of column specification objects. This should be a complete array of filter schema specification objects, including hidden fields (so they will be available to for unhiding).
+A custom schema is a complete array of column specification objects. This should be a complete array of filter schema specification objects, including hidden fields (so they will be available to the user for unhiding later).
 
 ```javascript
 var customSchema = [
@@ -69,19 +69,19 @@ setData( data: data, schema: customSchema });
 
 The other kind of schema is for the legacy filter data transformer.
 
-_NOTE: Information about the legacy filter transformer, including its plug-in and its schema, is provided here as a courtesy. This transformer is not part of the Hypergrid open source project and specifically is not maintained by Openfin._
+_NOTE: Basic information about the legacy filter transformer's plug-in and schema is provided here as a courtesy. This transformer is not part of the Hypergrid open source project and specifically is not maintained by Openfin._
 
-The filter schema was developed independently from the data model schema. As a result, the filter schema specification objects are slightly different from the data model schema specification objects:
+The legacy filter schema was developed independently from the data model schema. Consequently, the filter schema column specification objects are (slightly) different in structure than the data model schema column specification objects. Specifically, the filter schema column specs:
 
-* May be a simple string primitive which is a stand-in for an object with the default property (`name`) set to the string primitive, _i.e.,_ `{ name: '...' }`.
-* The member name for header is `alias` rather than `header`.
-* May be hierarchical for organizing column drop-downs which will be generated with `<optgroup>` tags. (Note however that browsers typically ignore nested groups so don't nest your columns more than one level deep.)
-* May include additional members that affect filtering (which I won't discuss here).
+* May consist of a simple string primitive. Such a string serves as a stand-in for an object with a single member, `name`, set to that string primitive, _i.e.,_ `{ name: '...' }`.
+* The member name for the column header text string is `alias` rather than `header`.
+* May be organized into a hierarchy, meaning that any spec in the list may itself be a "sublist" of specs. The purpose of these nested lists is to organize the columns into groups and subgroups for the user's convenience. For example, any drop-downs generated from the schema will be rendered in HTML with `<optgroup>` tags. (Note however that due to browser limitations, do not nest your columns any deeper than one additional level.)
+* May include additional properties to control the filter's behavior. For example, whether search arguments should be considered case sensitive or not. These properties are specific to the filter you are using and are beyond the scope of this document.
 
 As with the data model schema, you can (and perhaps should) fashion your own filter schema. Alternatively, the HyperFilter plugin can derive it for you.
 
 To use the legacy filter, you must perform the following 4 steps:
-1. Make sure your data model knows how to filter data
+1. Make sure your data model knows how to filter data (knows what to do with `'filter'` prop calls) 
 2. Install the legacy filter plug-in
 3. Create a "filter" data controller
 4. Attach the "filter" data controller to the data model
