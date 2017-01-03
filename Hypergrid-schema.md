@@ -7,17 +7,11 @@ Understand first of all that we are dealing with two different (but similar) `sc
 
 ### Data model schema
 
-This is the schema used by Hypergrid to identify columns. Providing a custom schema is optional. 
+This is the schema used by Hypergrid to identify columns. The application developer is encouraged to provide a custom schema (see _Custom data model schema_ below). Alternatively, you can call a utility function to derive a schema from the JSON data with friendly column headers derived from the column names (see _Explicitly derived data model schema_ below). As a fallback, if you do not provide any schema at all, the "JSON" data model will derive a basic schema for you froj the JSON data (see _Implicitly derived data model schema_ below).
 
-#### Implicitly derived data model schema
+#### How to provide your schema to Hypergrid
 
-If you do not provide a schema, one will be derived for you from the JSON data by the data model if you do not provide one. This automatically derived schema contains only the field (column) names and nothing else. The field names are displayed in the column headers (column header text). This implicit algorithm uses the `fields.getFieldNames()` utility function.
-
-#### Explicitly derived data model schema
-
-There is another utility function `getSchema()`, which when called explicitly derives a schema for that includes friendlier headers: The headers are derived from the column names, separating words implied by camelCase or hyphens or underscores, and captalizing each resulting word. `getSchema` uses both the `fields.getFiedNames()` and the `fields.titleize()` utility functions.
-
-You provide your schema to one of:
+Pass your schema to one of:
 * The `new Hypergrid()` constructor
 * A `setData()` call
 
@@ -27,6 +21,14 @@ var grid = new Hypergrid({ data: data, schema: getSchema(data) });
 var grid = new Hypergrid; // and then later:
 grid.setData({ data: data, schema: getSchema(data) });
 ```
+
+#### Implicitly derived data model schema
+
+If you do not provide a schema, one will be derived for you from the JSON data by the data model if you do not provide one. This automatically derived schema contains only the field (column) names and nothing else. The field names are displayed in the column headers (column header text). This implicit algorithm uses the `fields.getFieldNames()` utility function.
+
+#### Explicitly derived data model schema
+
+There is another utility function `getSchema()`, which when called explicitly derives a schema that includes friendlier headers: The headers are derived from the column names, separating words implied by camelCase or hyphens or underscores, and captalizing each resulting word. `getSchema` uses both the `fields.getFiedNames()` and the `fields.titleize()` utility functions.
 
 Where to find `getSchema`:
 
