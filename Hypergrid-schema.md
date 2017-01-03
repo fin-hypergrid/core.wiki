@@ -7,7 +7,12 @@ Understand first of all that we are dealing with two different (but similar) `sc
 
 ### Data model schema
 
-This is the schema used by Hypergrid to identify columns. The application developer is encouraged to provide a custom schema (see _Custom data model schema_ below). Alternatively, you can call a utility function to derive a schema from the JSON data with friendly column headers derived from the column names (see _Explicitly derived data model schema_ below). As a fallback, if you do not provide any schema at all, the "JSON" data model will derive a basic schema for you froj the JSON data (see _Implicitly derived data model schema_ below).
+This is the schema used by Hypergrid to identify columns.
+
+Typically Hypergrid apps use one of the following patterns:
+* The application developer is encouraged to supply a custom schema (see _Custom data model schema_ below).
+* Alternatively, you can call a utility function to derive a schema from the JSON data with friendly column headers derived from the column names (see _Explicitly derived data model schema_ below).
+* As a fallback, if you do not provide any schema at all, the "JSON" data model will derive a basic schema for you from the JSON data (see _Implicitly derived data model schema_ below).
 
 #### How to provide your schema to Hypergrid
 
