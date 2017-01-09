@@ -118,7 +118,7 @@ Notes:
 
 1. The meta keys (**SHIFT**, **CTRL**, and **ALT**) are mapped as (and can be detected as) regular keypresses (_e.g,_ `'CTRL'` and `'CTRLSHIFT'`) even without also pressing some other key.
 2. Multiple `navKeyMap` mappings can be defined to point to the same arrow key.
-3. Visible characters can be used as navigation characters unless the `editOnKeyDown` grid property is set (_i.e.,_ truthy).
+3. Visible characters can be used as navigation characters only when the `editOnKeyDown` grid property is clear (_i.e.,_ falsy).
 
 ## Column selections & navigation
 
