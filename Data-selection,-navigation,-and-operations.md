@@ -108,7 +108,7 @@ Examples:
 
 * **a** is mapped to `'a'`
 * **A** is mapped to `'A'`
-* The four arrow keys are mapped to `'UP'` and `'UPSHIFT'`, `'DOWN'` and `'DOWNSHIFT'`, `'LEFT'` and `'LEFTSHIFT'`, and `'RIGHT'` and `'RIGHTSHIFT'`.
+* The four arrow keys are mapped to `'UP'` or `'UPSHIFT'`, `'DOWN'` or `'DOWNSHIFT'`, `'LEFT'` or `'LEFTSHIFT'`, and `'RIGHT'` or `'RIGHTSHIFT'`.
 * The **RETURN** (aka **ENTER**) key is mapped to `'RETURN'` (or `'RETURNSHIFT'`).
 * Et cetera.
 
