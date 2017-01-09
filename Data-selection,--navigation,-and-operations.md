@@ -17,6 +17,18 @@ Selection _operations_ include:
 
 ## Cell selection & navigation
 
+Cell selection includes either of:
+
+* Select a single cell
+* Select a single rectangular region of cells
+
+Cell navigation includes:
+
+* Move the current selection to an adjacent cell
+* Grow/shrink the current selection region to include/exclude an adjacent cell
+
+### Selection styling
+
 All selections are rendered with distinctive style:
 
 * Selection font (weight, style, font name, and size) _(defaults to bold)_
@@ -27,16 +39,6 @@ In addition cell selections specifically are framed with additional style:
 
 * Selection border color _(defaults to dark grey)_
 * Selection background color _(defaults to transparent)_
-
-Cell selection includes either of:
-
-* Select a single cell
-* Select a single rectangular region of cells
-
-Cell navigation includes:
-
-* Move the current selection to an adjacent cell
-* Grow/shrink the current selection region to include/exclude an adjacent cell
 
 ### User selection
 
