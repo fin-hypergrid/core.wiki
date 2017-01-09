@@ -124,6 +124,12 @@ Row selections include:
 * A contiguous group of rows
 * An arbitrary set of non-contiguous rows
 
+### User row selection
+
+[section to be completed]
+
+### Programmatic row selection
+
 [section to be completed]
 
 ## Operating on a selection
