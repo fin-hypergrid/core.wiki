@@ -98,17 +98,23 @@ navKeyMap: {
 },
 ```
 
-Explanation: All keyboard characters are mapped by Hypergrid to character _names._ Visible characters are mapped to themselves (_e.g.,_ **a** is mapped to `'a'` and **A** is mapped to `'A'`).
+#### Explanation
+
+All keyboard characters are mapped by Hypergrid to character _names._ Visible characters are mapped to themselves (_e.g.,_ **a** is mapped to `'a'` and **A** is mapped to `'A'`).
 
 Invisible ("non-printing") characters are mapped to descriptive names with "SHIFT" typically appended when the *SHIFT* key was down.
 
-For example, the four arrow keys are mapped to `'UP'`, `'DOWN'`, `'LEFT'` and `'RIGHT'`. The **RETURN** (aka **ENTER**) key is mapped to `'RETURN'` (or `'RETURNSHIFT'`). Et cetera.
+Examples:
+
+* The four arrow keys are mapped to `'UP'` and `'UPSHIFT'`, `'DOWN'` and `'DOWNSHIFT'`, `'LEFT'` and `'LEFTSHIFT'`, and `'RIGHT'` and `'RIGHTSHIFT'`.
+* The **RETURN** (aka **ENTER**) key is mapped to `'RETURN'` (or `'RETURNSHIFT'`).
+* Et cetera.
 
 So if `navKeyMap` is defined as above, when the user presses the **RETURN** key, the built-in down-arrow action occurs (see below).
 
 Some final notes:
 
-1. The meta keys (**SHIFT**, **CTRL**, and **ALT**) are mapped as regular keypresses (_e.g,_ `'CTRL'` and `'CTRLSHIFT'`).
+1. The meta keys (**SHIFT**, **CTRL**, and **ALT**) are mapped as (and can be detected as) regular keypresses (_e.g,_ `'CTRL'` and `'CTRLSHIFT'`) even without also pressing some other key.
 2. Multiple `navKeyMap` mappings can be defined to point to the same arrow key.
 
 [section to be completed]
