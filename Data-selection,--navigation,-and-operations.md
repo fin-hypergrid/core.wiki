@@ -1,3 +1,5 @@
+## Definitions
+
 _Selection_ means defining one or more of:
 
 * Cell(s)
@@ -15,19 +17,7 @@ Selection _operations_ include:
 * User actions through the UI to copy the selected data
 * Custom actions
 
-## Cell selection & navigation
-
-Cell selection includes either of:
-
-* Select a single cell
-* Select a single rectangular region of cells
-
-Cell navigation includes:
-
-* Move the current selection to an adjacent cell
-* Grow/shrink the current selection region to include/exclude an adjacent cell
-
-### Selection styling
+## Selection styling
 
 All selections are rendered with distinctive style:
 
@@ -39,6 +29,18 @@ In addition cell selections specifically are framed with additional style:
 
 * Selection border color _(defaults to dark grey)_
 * Selection background color _(defaults to transparent)_
+
+## Cell selection & navigation
+
+Cell selection includes either of:
+
+* Select a single cell
+* Select a single rectangular region of cells
+
+Cell navigation includes:
+
+* Move the current selection to an adjacent cell
+* Grow/shrink the current selection region to include/exclude an adjacent cell
 
 ### User selection
 
@@ -75,8 +77,6 @@ Column selections include:
 * A single column
 * A contiguous group of columns
 * An arbitrary set of non-contiguous columns
-
-Column selections are rendered with the same distinctive style discussed above in Cell selection & navigation._
 
 ### User column selection
 
