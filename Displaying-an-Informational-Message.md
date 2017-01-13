@@ -1,4 +1,4 @@
-Hypergrid supports a simple text overlay called the _info div._
+Hypergrid supports a simple text overlay called the _info div._ Primarily used to support the `noDataMessage` property, the application developer may find additional uses for it.
 
 ## The info div
 
