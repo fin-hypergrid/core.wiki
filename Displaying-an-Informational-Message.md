@@ -1,3 +1,5 @@
+Hypergrid supports a simple text overlay called the _info div._
+
 ## The info div
 
 Each grid consists of:
@@ -5,7 +7,7 @@ Each grid consists of:
 * A `<canvas>` element into which the grid is rendered
 * An informational message `<div>` superimposed on top of it
 
-This message element is called the _info div_.
+This message element is the _info div_.
 
 ## Implicit `setData` usage
 
