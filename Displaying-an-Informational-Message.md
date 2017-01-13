@@ -94,7 +94,7 @@ The info div is normally the same exact size as the canvas element. To restrict 
 ```javascript
 var newStyles = {
     margin-top: 0,
-    left: 67%,
+    left: `67%`,
     top: '80%'
 };
 ```
