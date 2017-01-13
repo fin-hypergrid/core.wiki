@@ -83,7 +83,7 @@ var newStyles = {
 Object.assign(grid.canvas.infoDiv.style, newStyles);
 ```
 
-Although the above looks a lot like a stylesheet rule, it isn't: It's JavaScript and the values must be strings (in quotes) (with the exception of `0`).
+Although the above looks a lot like a stylesheet rule, it isn't: It's JavaScript and, with the exception of `0`, the values must be strings (in quotes).
 
 ##### Example
 
