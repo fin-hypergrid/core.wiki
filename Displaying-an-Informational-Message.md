@@ -89,11 +89,12 @@ Although the above looks a lot like a stylesheet rule, it isn't: It's JavaScript
 
 ##### Example
 
-The info div is normally the same exact size as the canvas element. To restrict the info div to just the bottom of the grid:
+The info div is normally the same exact size as the canvas element. To restrict the info div to just the bottom right of the grid:
 
 ```javascript
 var newStyles = {
     margin-top: 0,
+    left: 67%,
     top: '80%'
 };
 ```
