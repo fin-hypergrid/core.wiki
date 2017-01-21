@@ -22,7 +22,7 @@ var value = [null, 23, 'rightIcon'];
 grid.setValue(3, 7, value);
 ```
 
-The array in the last example above is respected by `SimpleCell`. The three elements represent the three icon positions (left, center, right). You can set each to a different image. In addition, the 2nd position can contain actual data to be (formatted and) displayed. So in the example above, the value 23 is displayed in the cell along with a right-side icon.
+The array in the last example above is respected by `SimpleCell`. The three elements represent the three icon positions (left, center, right). You can set each to a different image. In addition, the 2nd element can contain actual data to be (formatted and) displayed. So in the example above, the value `23` is displayed in the cell, along with a right-side icon.
 
 ## Built-in images
 
