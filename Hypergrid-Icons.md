@@ -22,9 +22,18 @@ var value = [null, 23, 'rightIcon'];
 grid.setValue(3, 7, value);
 ```
 
+The array in the last example above is respected by `SimpleCell`. The three elements represent the three icon positions (left, center, right). You can set each to a different image. In addition, the 2nd position can contain actual data to be (formatted and) displayed. So in the example above, the value 23 is displayed in the cell along with a right-side icon.
+
 ## Built-in images
 
-The registry comes pre-loaded with a few icon images. You can see these in the registry hash (see below). For example, the checkbox found in the row number column. This is actually two images, one for when the checkbox is empty (`'unchecked'`); and one for when it is checked (`'checked'`).
+The registry comes pre-loaded with a few icon images. You can see these in the registry hash:
+
+```javascript
+var imageRegistry = ...; // (see below)
+console.log(Object.keys(imageRegistry));
+```
+
+For example, the checkbox found in the row number column has two images, one for when the checkbox is empty (`unchecked`); and one for when it is checked (`checked`).
 
 ### Replacing the built-in images
 
@@ -36,7 +45,7 @@ imageRegistry.checked.src = myCheckedImage.src;
 imageRegistry.unchecked.src = myUncheckedImage.src;
 ```
 
-See below for how to get images into varialbles.
+(See below for how to get images into variables.)
 
 ### Turning off a built-in image
 
