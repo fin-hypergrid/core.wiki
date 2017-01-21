@@ -107,3 +107,7 @@ var transparentPixel = new Image();
 transparentPixel.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 imageRegistry.checked.src = imageRegistry.unchecked.src = transparentPixel.src;
 ```
+
+### Image size
+
+It is up to the cell renderer programmer to make sure the image is rendered neatly within the cell. The easiest way to do this is to not worry about it all, which works fine so long as you keep the images small (which is why we're referring to them as "icons"). In particular, keep the height ≤ the row height. As a general rule, you want to avoid defining a clipping region because of the cost: Clipping every cell will significantly slow down grid rendering. That said, you _could_ clip just those cells with images in danger of overflowing the cell boundaries. But of course you don't really want your image to be clipped anyway, right? So that is probably the wrong approach. On the other hand, having the image overflow the cell boundaries is even worse. Best advice is, again, to keep the images small.
