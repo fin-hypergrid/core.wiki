@@ -24,39 +24,6 @@ grid.setValue(3, 7, value);
 
 The array in the last example above is respected by `SimpleCell`. The three elements represent the three icon positions (left, center, right). You can set each to a different image. In addition, the 2nd element can contain actual data to be (formatted and) displayed. So in the example above, the value `23` is displayed in the cell, along with a right-side icon.
 
-## Built-in images
-
-The registry comes pre-loaded with a few icon images. You can see these in the registry hash:
-
-```javascript
-var imageRegistry = ...; // (see below)
-console.log(Object.keys(imageRegistry));
-```
-
-For example, the checkbox found in the row number column has two images, one for when the checkbox is empty (`unchecked`); and one for when it is checked (`checked`).
-
-### Replacing the built-in images
-
-If you wish to replace any of these images with your own, simply reset their `src` property. Suppose for example that you had replacement images for `checked` and `unchecked`:
-
-```javascript
-var imageRegistry = ...; // (see below)
-imageRegistry.checked.src = myCheckedImage.src;
-imageRegistry.unchecked.src = myUncheckedImage.src;
-```
-
-(See below for how to get images into variables.)
-
-### Turning off a built-in image
-
-If you wish to prevent a built-in image from rendering at all, set it to a blank image (typically a 1-pixel x 1-pixel image containing a single transparent pixel). For example, to do away with the checkbox icons altogether:
-
-```javascript
-var transparentPixel = new Image();
-transparentPixel.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-imageRegistry.checked.src = imageRegistry.unchecked.src = transparentPixel.src;
-```
-
 ## Image registry
 
 The image registry is a simple hash of image names paired with `Image` objects.
@@ -108,4 +75,35 @@ Once you have the data:
 var img = new Image();
 img.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAECAYAAABcDxXOAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAadEVYdFNvZnR3YXJlAFBhaW50Lk5FVCB2My41LjExR/NCNwAAABpJREFUGFdjgIL/eDAKIKgABggqgAE0BQwMAPTlD/Fpi0JfAAAAAElFTkSuQmCC';
 imageRegistry.tricon = img;
+```
+
+## Built-in images
+
+The registry comes pre-loaded with a few icon images. You can see these in the registry hash:
+
+```javascript
+console.log(Object.keys(imageRegistry));
+```
+
+For example, the checkbox found in the row number column has two images, one for when the checkbox is empty (`unchecked`); and one for when it is checked (`checked`).
+
+### Replacing the built-in images
+
+If you wish to replace any of these images with your own, simply reset their `src` property. Suppose for example that you had replacement images for `checked` and `unchecked`:
+
+```javascript
+imageRegistry.checked.src = myCheckedImage.src;
+imageRegistry.unchecked.src = myUncheckedImage.src;
+```
+
+(See below for how to get images into variables.)
+
+### Turning off a built-in image
+
+If you wish to prevent a built-in image from rendering at all, set it to a blank image (typically a 1-pixel x 1-pixel image containing a single transparent pixel). For example, to do away with the checkbox icons altogether:
+
+```javascript
+var transparentPixel = new Image();
+transparentPixel.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+imageRegistry.checked.src = imageRegistry.unchecked.src = transparentPixel.src;
 ```
