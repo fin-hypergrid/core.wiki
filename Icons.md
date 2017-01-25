@@ -22,7 +22,7 @@ var value = [null, 23, 'rightIcon'];
 grid.setValue(3, 7, value);
 ```
 
-The array in the last example above is respected by `SimpleCell`. The three elements represent the three icon positions (left, center, right). You can set each to a different image. In addition, the 2nd element can contain actual data to be (formatted and) displayed. So in the example above, the value `23` is displayed in the cell, along with a right-side icon.
+The array in the last example above is respected by `SimpleCell` as an alternative to a scallar value to display. The three elements represent the three icon positions (left, center, right). You can set each to a different image. In addition, the 2nd element can contain actual data to be (formatted and) displayed. So in the example above, the value `23` is displayed in the cell, along with a right-side icon.
 
 ## Image registry
 
@@ -67,9 +67,9 @@ imageRegistry.tricon = document.getElementById('triangle-icon');
 
 ### Method B: Raw image data
 
-To avoid depending on external files, you can encode the binary image data in [Base64 text format](https://en.wikipedia.org/wiki/Base64). There are many utilities available to help you do this (such as [this web client one](http://base64encode.net/base64-image-encoder); and my [`gulp-imagine-64`](https://www.npmjs.com/package/gulp-imagine-64) npm gulp module).
+To avoid depending on external files, you can encode the binary image data in [Base64 text format](https://en.wikipedia.org/wiki/Base64). There are many utilities available to help you do this, such as [this web client one](http://base64encode.net/base64-image-encoder); and my [`gulp-imagine-64`](https://www.npmjs.com/package/gulp-imagine-64) npm gulp module.
 
-Once you have the data:
+Once you have the data, to register the image under the name "tricon" for example:
 
 ```javascript
 var img = new Image();
@@ -92,8 +92,8 @@ For example, the checkbox found in the row number column has two images, one for
 If you wish to replace any of these images with your own, simply reset their `src` property. Suppose for example that you had replacement images for `checked` and `unchecked`:
 
 ```javascript
-imageRegistry.checked.src = myCheckedImage.src;
-imageRegistry.unchecked.src = myUncheckedImage.src;
+imageRegistry.checked = myCheckedImage;
+imageRegistry.unchecked = myUncheckedImage;
 ```
 
 (See below for how to get images into variables.)
@@ -105,7 +105,7 @@ If you wish to prevent a built-in image from rendering at all, set it to a blank
 ```javascript
 var transparentPixel = new Image();
 transparentPixel.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-imageRegistry.checked.src = imageRegistry.unchecked.src = transparentPixel.src;
+imageRegistry.checked = imageRegistry.unchecked = transparentPixel;
 ```
 
 ### Image size
