@@ -2,27 +2,92 @@
 
 Hypergrid cell renderers can flexibly display images by calling the 2D graphics context's `drawImage()` method to render image data into the cell.
 
-## `SimpleCell` renders images
+## The default cell renderer
 
-The included `SimpleCell` cell renderer, for example, can render left-side, center, and right-side icons within data row cells. Images are provided to `SimpleCell` as registered image names. _(See **Image registry** below for more about the image registry.)_
+The default cell renderer is the included `SimpleCell` cell renderer, for example, can render left-side, center, and right-side icons within data cells.
 
-## Specifying an image to render
+(Much of the following describes this cell renderer's options and capabilities. If these capabilities do not suit your needs, you do have the additional option of writing your own cell renderer.)
 
-Image names are specified to `SimpleCell` either declaratively in a cell property or programmatically in the cell value:
+## Specifying an image
+
+Images can be specified to `SimpleCell` in one of two ways:
+
+0. _Declaratively_ as image names
+0. _Programmatically_ as fully realized `Image` objects
+
+### Specifying an image declaratively
+
+Images are specified declaratively as property values.
+
+#### Icon properties
+
+Hypergrid has a cascading structure of properties objects, beginning with the grid properties object; then specific columns extended from that object; and (optionally) specific cells extended from the column properties objects. Thus for example, if a column does not declare a specific property of its own, the value defaults to that of the grid property of the same name. (See the *_Properties_* wiki for more information.)
+
+Specify an image in one or more of the following properties:
+
+* `leftIcon`
+* `centerIcon`
+* `rightIcon`
+
+#### Icon property values
+
+The values must be registered image names. (See _Image registry_ below.) For example, to set the right-side icon to an image registered as "triangle":
 
 ```javascript
-// declaratively, for a specific column
+// declare an image for all cells in a specific column
 grid.behavior.getColumn(3).properties.rightIcon = 'triangle';
 
-// declaratively, for the cell in the 6th data row
+// declare an image for a specific cell in a specific column
+grid.behavior.getColumn(3).setCellProperty(5, 'rightIcon', 'triangle');
+// or:
 grid.behavior.setCellProperty(3, 5, 'rightIcon', 'triangle');
+```
 
-// programmatically in the value of the cell in the 8th data row
-var value = [null, 23, 'rightIcon'];
+#### Calculated property values
+
+Instead of declaring a primitive string value for a property, it is also possible to [define a getter](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_Objects#Defining_getters_and_setters) for the property.
+
+Let's suppose for example that you want to show a green, yellow, or red dot (using the "traffic light" metaphor) in all the cells in a specific column, as a function of each cell's value. Let us further suppose that this column contains a percentage and we want all values < 20% to appear red; all values > 80% to appear green; and all values in between to appear yellow.
+
+```javascript
+var iconGetterDescriptor = {
+    get: function() {
+        return this.value < .2 ? 'red'
+            : this.value > .8 ? 'green'
+            : 'yellow';
+    }
+};
+
+Object.defineProperty(grid.behavior.getColumn(3).properties, 'rightIcon', iconGetterDescriptor);
+```
+
+The execution context (the `this` value) for property getters is the relevant properties object itself, which will include at render time additional properties added by the renderer, such as `value` in the above.
+
+Note that a property defined as a getter in this way is read-only and cannot be set to an explicit value. This is generally appropriate for a calculated value. To subsequent set such a property (_i.e.,_ to override the getter), you must first delete the getter. This can be made transparent by adding the following setter to the property descriptor above:
+
+```javascript
+iconGetterDescriptor.configurable = true;
+iconGetterDescriptor.set = function(value) {
+    delete this.rightIcon; // undef the getter/setter (ie, delete self)
+    this.rightIcon = value; // define and set a simple prop
+};
+```
+
+### Specifying an image programmatically
+
+Images are specified declaratively as cell value arrays.
+
+```javascript
+// set the value of the a specific cell in a specific column
+var value = [null, 23, images.triangle];
 grid.setValue(3, 7, value);
 ```
 
-The array in the last example above is respected by `SimpleCell` as an alternative to a scallar value to display. The three elements represent the three icon positions (left, center, right). You can set each to a different image. In addition, the 2nd element can contain actual data to be (formatted and) displayed. So in the example above, the value `23` is displayed in the cell, along with a right-side icon.
+The array above is respected by `SimpleCell` as an alternative to a scalar value to display. The three elements represent the three icon positions (left, center, right). You can set each to a different image object. Alternatively, the 2nd element can contain actual data to be formatted and displayed. So in the example above, the value `23` is displayed in the cell, along with a right-side icon.
+
+This handling of three-element arrays is specifically a feature of the `SimpleCell` cell renderer and not a general feature of Hypergrid.
+
+These values are fully realized `Image` objects (not registered image names as with the declarative property values discussed in the preceding section), and as such they cannot be defined as getters. Nor does the current implementation of `SimpleCell` allow them to be defined as functions to be executed. `SimpleCell` assumes that if defined, the 1st and 3rd (left image and right image) values are `Image` objects and will try to display them as such; and if the 2nd value is defined as an `Image` object it will be displayed centered as such; otherwis it will be formatted and displayed as a data value (aligned as per the value of the `halign` property).
 
 ## Image registry
 
@@ -79,33 +144,58 @@ imageRegistry.tricon = img;
 
 ## Built-in images
 
-The registry comes pre-loaded with a few icon images. You can see these in the registry hash:
+The registry comes pre-loaded with a few icon images (using the raw image data method described above). You can see these in the registry hash:
 
 ```javascript
 console.log(Object.keys(imageRegistry));
 ```
 
-For example, the checkbox found in the row number column has two images, one for when the checkbox is empty (`unchecked`); and one for when it is checked (`checked`).
+For example, the checkbox found in the row number column uses two of these images, one for when the checkbox is empty (`unchecked`); and one for when it is checked (`checked`).
 
 ### Replacing the built-in images
 
-If you wish to replace any of these images with your own, simply reset their `src` property. Suppose for example that you had replacement images for `checked` and `unchecked`:
+If you wish to replace any of these images with your own, simply override them with a different `Image` object or reset their `src` property. Suppose for example that you had replacement images for `checked` and `unchecked`:
 
 ```javascript
 imageRegistry.checked = myCheckedImage;
 imageRegistry.unchecked = myUncheckedImage;
 ```
 
-(See below for how to get images into variables.)
+(See _Image Registry_ above for how to get images into variables.)
 
-### Turning off a built-in image
+### Overriding the row handle images
 
-If you wish to prevent a built-in image from rendering at all, set it to a blank image (typically a 1-pixel x 1-pixel image containing a single transparent pixel). For example, to do away with the checkbox icons altogether:
+The row handle column has its own properties object. This object has a getter defined for `leftIcon` as described above in _Calculated property values._ This getter chooses between the `'checked'` _vs._ `'unchecked'` registered image names based on whether or not the row in question is currently unselected _vs._ selected, respectively.
+
+#### Putting the row handle images on the right
+
+If you prefer to put the checkboxes on the right, you could "move" the getter to the `rightIcon` property:
 
 ```javascript
-var transparentPixel = new Image();
-transparentPixel.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-imageRegistry.checked = imageRegistry.unchecked = transparentPixel;
+var iconGetterDescriptor = Object.getOwnPropertyDescriptor(rowHeaderProps, 'leftIcon');
+delete rowHeaderProps.leftIcon;
+Object.defineProperty(rowHeaderProps, 'rightIcon', iconGetterDescriptor);
+```
+
+Although you could similarly move it to the `centerIcon` property, the cell value (the row number) would override it so it would be pointless.
+
+#### Blanking the row handle images
+
+One way to eliminate the row handle column's checkboxes entirely might be to delete this getter and replace it with an unregistered image name:
+
+```javascript
+var rowHeaderProps = grid.behavior.columns[-1].properties.rowHeader;
+delete rowHeaderProps.leftIcon;
+rowHeaderProps.leftIcon = '';
+```
+
+The default property `grid.properties.leftIcon` normally remains undefined but could be set to something, which is why it is safer to redefine `leftIcon` as we have done above.
+
+Another way would be to delete the images from the registry (although that would render them unusable for any other purpose):
+
+```javascript
+delete imageRegistry.checked;
+delete imageRegistry.unchecked;
 ```
 
 ### Image size
