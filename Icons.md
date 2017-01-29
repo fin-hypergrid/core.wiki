@@ -81,7 +81,7 @@ dataModel.getCell = function(config, rendererName) {
 }
 ```
 
-(In earlier versions of Hypergrid, `config.value` was already set to a triplet by the grid renderer. Howeer, since then, this logic dealing with triplets has been removed entirely to the `SimpleCell` cell renderer.)
+(In earlier versions of Hypergrid, `config.value` was already set to a triplet by the grid renderer for these cells. Subsequent versions moved this logic dealing with triplets out of the grid renderer and into the `SimpleCell` cell renderer specifically.)
 
 ### Specifying an image declaratively
 
