@@ -1,19 +1,87 @@
 ## Hypergrid cells can contain images
 
-Hypergrid cell renderers can flexibly display images by calling the 2D graphics context's `drawImage()` method to render image data into the cell.
+Hypergrid's rendering engine calls functions known as _cell renderers_ to do the actual rendering of each cell's content. Cell renderers render data by calling any combination of 2D canvas graphics context methods. They can therefore render image data into a cell by calling the 2D graphics context's `drawImage()`.
 
 ## The default cell renderer
 
-The default cell renderer is the included `SimpleCell` cell renderer, for example, can render left-side, center, and right-side icons within data cells.
-
-(Much of the following describes this cell renderer's options and capabilities. If these capabilities do not suit your needs, you do have the additional option of writing your own cell renderer.)
+The default cell renderer, the included `SimpleCell` cell renderer, optionally renders icons to the left or right of the data; or in place of the data. The remainder of this document discusses `SimpleCell`'s icon rendering capabilities. If these capabilities do not suit your needs, you also have the additional option of writing your own cell renderer.
 
 ## Specifying an image
 
 Images can be specified to `SimpleCell` in one of two ways:
 
-0. _Declaratively_ as image names
-0. _Programmatically_ as fully realized `Image` objects
+0. _Programmatically_ with `Image` objects
+0. _Declaratively_ with registered image names
+
+### Specifying an image programmatically
+
+Normally, the data for a cell contains a single value to be formatted and displayed. This value is passed to the cell renderer as `config.value`. If `SimpleCell` is passed an array instead of a scalar value, it interprets it as an _image triplet,_ a 3-element array containing optional images to display left, right, center, as follows:
+
+1. Left icon
+   * `Image` object - Renders the image into the cell, left-aligned
+   * `null` or `undefined` to render nothing on the left side of the cell
+2. Center icon or display value
+   * `Image` object - Renders the image into the cell, center-aligned
+   * A stringifiable value - Value is (optionally formatted and) rendered into the cell, aligned as per the cell's `halign` property
+   * `null` or `undefined` - Renders nothing into the center of the cell
+3. Right icon
+   * `Image` object - Renders the image into the cell, right-aligned
+   * `null` or `undefined` - Renders nothing on the right side of the cell
+
+There are three ways the cell value can become such an image triplet.
+
+#### Data source
+
+The triplet can come directly from the data source:
+
+```javascript
+// access the value from the 4th data column, 8th row
+grid.getValue(3, 7); // may return a scalar or a 3-element array as discussed above
+```
+
+Data is typically sent in JSON format so this approach would require that the received data be processed to insert the `Image` objects.
+
+#### Set somewhere in the application layer
+
+The application can explicitly set the value to such a triplet:
+
+```javascript
+// set a value + right-side icon of a specific cell in a specific column
+var value = [null, 23, images.triangle];
+grid.setValue(3, 7, value);
+```
+
+In the example above, the value `23` is displayed in the cell, along with a right-side icon (presumably a triangle).
+
+#### Set in `getCell`
+
+Applications can override the  data model's `getCell` method. As described in the `getCell` [wiki](https://github.com/openfin/fin-hypergrid/wiki/getCell), the method is passed a `config` object and a `rendererName` string. The standard implementation simply returns a reference to the named cell renderer.
+
+The override can include logic to replace the value based on the cell coordinates. For example, the following implementation of a `getCell` override adds an age-dependent image to the right of the age value for each cell in the "age" column:
+
+```javascript
+dataModel.getCell = function(config, rendererName) {
+    if (config.column.name === 'age') {
+        var icon = images['ageDecade' + Math.floor(config.value / 10)];
+        config.value = [null, config.value, icon];
+    }
+}
+```
+
+The reference to `config.value` above assumes it is not already a triplet, a fair assumption to make when you are in control of the data.
+
+Note that `getCell` is called for every cell, not just data cells, which provides the opportunity to set images on metadata cells (_e.g.,_ headers). For example, when the optional row numbers are turned on, Hypergrid automatically generates an additional column displayed to the left of all the other columns. The cells in this column for each data row contain a checkbox image + a data row number. To make the checkbox follow the row number rather than the other way around:
+
+```javascript
+dataModel.getCell = function(config, rendererName) {
+    if (config.gridCell.x === -1) {
+        var icon = images[config.isRowSelected ? 'checked' : 'unchecked'];
+        config.value = [null, config.value, icon];
+    }
+}
+```
+
+(In earlier versions of Hypergrid, `config.value` was already set to a triplet by the grid renderer. Howeer, since then, this logic dealing with triplets has been removed entirely to the `SimpleCell` cell renderer.)
 
 ### Specifying an image declaratively
 
@@ -72,22 +140,6 @@ iconGetterDescriptor.set = function(value) {
     this.rightIcon = value; // define and set a simple prop
 };
 ```
-
-### Specifying an image programmatically
-
-Images are specified declaratively as cell value arrays.
-
-```javascript
-// set the value of the a specific cell in a specific column
-var value = [null, 23, images.triangle];
-grid.setValue(3, 7, value);
-```
-
-The array above is respected by `SimpleCell` as an alternative to a scalar value to display. The three elements represent the three icon positions (left, center, right). You can set each to a different image object. Alternatively, the 2nd element can contain actual data to be formatted and displayed. So in the example above, the value `23` is displayed in the cell, along with a right-side icon.
-
-This handling of three-element arrays is specifically a feature of the `SimpleCell` cell renderer and not a general feature of Hypergrid.
-
-These values are fully realized `Image` objects (not registered image names as with the declarative property values discussed in the preceding section), and as such they cannot be defined as getters. Nor does the current implementation of `SimpleCell` allow them to be defined as functions to be executed. `SimpleCell` assumes that if defined, the 1st and 3rd (left image and right image) values are `Image` objects and will try to display them as such; and if the 2nd value is defined as an `Image` object it will be displayed centered as such; otherwis it will be formatted and displayed as a data value (aligned as per the value of the `halign` property).
 
 ## Image registry
 
