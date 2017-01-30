@@ -104,37 +104,42 @@ Specify an image in one or more of the following properties:
 The values must be registered image names. (See _Image registry_ below.) For example, to set the right-side icon to an image registered as "triangle":
 
 ```javascript
+// get a reference to the column properties object
+var columnProps = grid.behavior.getColumn(3).properties;
+
 // declare an image for all cells in a specific column
-grid.behavior.getColumn(3).properties.rightIcon = 'triangle';
+columnProps.rightIcon = 'triangle';
 
 // declare an image for a specific cell in a specific column
-grid.behavior.getColumn(3).setCellProperty(5, 'rightIcon', 'triangle');
+columnProps.setCellProperty(5, 'rightIcon', 'triangle');
 // or:
 grid.behavior.setCellProperty(3, 5, 'rightIcon', 'triangle');
 ```
 
 #### Calculated property values
 
-Instead of declaring a primitive string value for a property, it is also possible to [define a getter](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_Objects#Defining_getters_and_setters) for the property.
+Instead of declaring a primitive string value for a property, it is also possible to [define a getter](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_Objects#Defining_getters_and_setters) for the property. So the icon properties, which normally have registered image names as their values, can be redefined as getters that return such names.
 
-Let's suppose for example that you want to show a green, yellow, or red dot (using the "traffic light" metaphor) in all the cells in a specific column, as a function of each cell's value. Let us further suppose that this column contains a percentage and we want all values < 20% to appear red; all values > 80% to appear green; and all values in between to appear yellow.
+The following example chooses the same age-related right icon image as the programmatic `getCell` example [above](https://github.com/openfin/fin-hypergrid/wiki/Icons/_edit#set-in-getcell):
 
 ```javascript
 var iconDescriptor = {
     enumerable: true,
     get: function() {
-        return this.value < .2 ? 'red'
-            : this.value > .8 ? 'green'
-            : 'yellow';
+        return 'ageDecade' + Math.floor(config.value / 10);
     }
 };
 
-Object.defineProperty(grid.behavior.getColumn(3).properties, 'rightIcon', iconDescriptor);
+Object.defineProperty(columnProps, 'rightIcon', iconDescriptor);
 ```
 
 The execution context (the `this` value) for property getters is the relevant properties object itself, which will include at render time additional properties added by the renderer, such as `value` in the above.
 
-Note that a property defined as a getter in this way is read-only and cannot be set to an explicit value. This is generally appropriate for a calculated value. That said, if you do want to be able to subsequently reset such a property, first make sure it is "configurable" and then add the following setter which redefines the property itself as a simple instance var:
+Remember that the icon properties are strings containing registered image _names_ (unlike the image triplet elements described above which are actual `Image` _objects_).
+
+##### Self-defeating setter
+
+Note that a property defined as a getter as above is read-only and cannot be set to an explicit value. This is generally appropriate for a calculated value. That said, if you _do_ need to be able to subsequently reset such a property, first make sure it is "configurable" and then add the following "self-defeating" setter which redefines the property itself as a simple instance var:
 
 ```javascript
 iconDescriptor.configurable = true;
@@ -226,7 +231,7 @@ imageRegistry.unchecked = myUncheckedImage;
 
 ### Overriding the row handle images
 
-The row handle column has its own properties object. This object has a getter defined for `leftIcon` as described above in _Calculated property values._ This getter chooses between the `'checked'` _vs._ `'unchecked'` registered image names based on whether or not the row in question is currently unselected _vs._ selected, respectively.
+The row handle column has its own properties object. This object has a predefined getter for `leftIcon` as described above in [Calculated property values](https://github.com/openfin/fin-hypergrid/wiki/Icons/_edit#calculated-property-values). This getter chooses between the `'checked'` _vs._ `'unchecked'` registered image names based on whether or not the row in question is currently unselected _vs._ selected, respectively.
 
 #### Putting the row handle images on the right
 
@@ -246,11 +251,10 @@ Although you could similarly move it to the `centerIcon` property, the cell valu
 One way to eliminate the row handle column's checkboxes entirely might be to delete this getter and replace it with an unregistered image name:
 
 ```javascript
-delete rowHeaderProps.leftIcon;
 rowHeaderProps.leftIcon = '';
 ```
 
-The default property `grid.properties.leftIcon` normally remains undefined but could be set to something, which is why it is safer to redefine `leftIcon` as we have done above.
+This works because the property is defined with a [self-defeating setter](https://github.com/openfin/fin-hypergrid/wiki/Icons/_edit#self-defeating-setter).
 
 Another way would be to delete the images from the registry (although that would render them unusable for any other purpose):
 
