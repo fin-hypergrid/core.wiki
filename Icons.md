@@ -120,7 +120,7 @@ grid.behavior.setCellProperty(3, 5, 'rightIcon', 'triangle');
 
 Instead of declaring a primitive string value for a property, it is also possible to [define a getter](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_Objects#Defining_getters_and_setters) for the property. So the icon properties, which normally have registered image names as their values, can be redefined as getters that return such names.
 
-The following example chooses the same age-related right icon image as the programmatic `getCell` example [above](https://github.com/openfin/fin-hypergrid/wiki/Icons#set-in-getcell):
+The following example chooses the same age-related right icon image as the programmatic `getCell` example [above](#set-in-getcell):
 
 ```javascript
 var iconDescriptor = {
@@ -231,7 +231,7 @@ imageRegistry.unchecked = myUncheckedImage;
 
 ### Overriding the row handle images
 
-The row handle column has its own properties object. This object has a predefined getter for `leftIcon` as described above in [Calculated property values](https://github.com/openfin/fin-hypergrid/wiki/Icons#calculated-property-values). This getter chooses between the `'checked'` _vs._ `'unchecked'` registered image names based on whether or not the row in question is currently unselected _vs._ selected, respectively.
+The row handle column has its own properties object. This object has a predefined getter for `leftIcon` as described above in [Calculated property values](#calculated-property-values). This getter chooses between the `'checked'` _vs._ `'unchecked'` registered image names based on whether or not the row in question is currently unselected _vs._ selected, respectively.
 
 #### Putting the row handle images on the right
 
