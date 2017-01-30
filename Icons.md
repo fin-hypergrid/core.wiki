@@ -1,6 +1,6 @@
 ## Hypergrid cells can contain images
 
-Hypergrid's rendering engine calls functions known as _cell renderers_ to do the actual rendering of each cell's content. Cell renderers render data by calling any combination of 2D canvas graphics context methods. They can therefore render image data into a cell by calling the 2D graphics context's `drawImage()`.
+Hypergrid's rendering engine calls functions known as _cell renderers_ to do the actual rendering of each cell's content. Cell renderers render data by calling any combination of 2D canvas graphics context methods. They can therefore render image data into a cell by calling the 2D graphics context's [`drawImage()`](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/drawImage).
 
 ## The default cell renderer
 
