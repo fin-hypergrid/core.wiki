@@ -74,14 +74,14 @@ Note that `getCell` is called for every cell, not just data cells, which provide
 
 ```javascript
 grid.behavior.dataModel.getCell = function(config, rendererName) {
-    if (config.isHandleColumn && column.isDataRow) {
+    if (config.isHandleColumn && config.isDataRow) {
         var icon = images[config.isRowSelected ? 'checked' : 'unchecked'];
         config.value = [null, config.value, icon];
     }
 }
 ```
 
-(In earlier versions of Hypergrid, `config.value` was already set to a triplet by the grid renderer for these cells. Subsequent versions moved this logic dealing with triplets out of the grid renderer and into the `SimpleCell` cell renderer specifically.)
+(In earlier versions of Hypergrid, `config.value` was already set to a triplet by the grid renderer for these cells. Subsequent versions moved this logic dealing with triplets out of the grid renderer and into the `leftIcon` property getter on the row handle properties object.)
 
 ### Specifying an image declaratively
 
