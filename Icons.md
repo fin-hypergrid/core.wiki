@@ -127,7 +127,7 @@ var iconDescriptor = {
     }
 };
 
-Object.defineProperty(grid.behavior.getColumn(3).properties, 'rightIcon', iconGetterDescriptor);
+Object.defineProperty(grid.behavior.getColumn(3).properties, 'rightIcon', iconDescriptor);
 ```
 
 The execution context (the `this` value) for property getters is the relevant properties object itself, which will include at render time additional properties added by the renderer, such as `value` in the above.
@@ -231,9 +231,10 @@ The row handle column has its own properties object. This object has a getter de
 If you prefer to put the checkboxes on the right, you could "move" the getter to the `rightIcon` property:
 
 ```javascript
-var iconGetterDescriptor = Object.getOwnPropertyDescriptor(rowHeaderProps, 'leftIcon');
+var rowHeaderProps = grid.behavior.columns[-1].properties.rowHeader;
+var iconDescriptor = Object.getOwnPropertyDescriptor(rowHeaderProps, 'leftIcon');
 delete rowHeaderProps.leftIcon;
-Object.defineProperty(rowHeaderProps, 'rightIcon', iconGetterDescriptor);
+Object.defineProperty(rowHeaderProps, 'rightIcon', iconDescriptor);
 ```
 
 Although you could similarly move it to the `centerIcon` property, the cell value (the row number) would override it so it would be pointless.
@@ -243,7 +244,6 @@ Although you could similarly move it to the `centerIcon` property, the cell valu
 One way to eliminate the row handle column's checkboxes entirely might be to delete this getter and replace it with an unregistered image name:
 
 ```javascript
-var rowHeaderProps = grid.behavior.columns[-1].properties.rowHeader;
 delete rowHeaderProps.leftIcon;
 rowHeaderProps.leftIcon = '';
 ```
