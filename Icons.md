@@ -65,6 +65,7 @@ dataModel.getCell = function(config, rendererName) {
         var icon = images['ageDecade' + Math.floor(config.value / 10)];
         config.value = [null, config.value, icon];
     }
+    return grid.cellRenderers.get(rendererName);
 }
 ```
 
@@ -78,6 +79,7 @@ grid.behavior.dataModel.getCell = function(config, rendererName) {
         var icon = images[config.isRowSelected ? 'checked' : 'unchecked'];
         config.value = [null, config.value, icon];
     }
+    return grid.cellRenderers.get(rendererName);
 }
 ```
 
