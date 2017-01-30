@@ -153,7 +153,7 @@ iconDescriptor.set = function(value) {
 };
 ```
 
-NOTE: It is assumed you will be calling the above setter on the object owning the property, _i.e.,_ the column properties object. (Specifically, do not invoke the setter through `getCell`'s `config` parameter. The object owning the definition is in `config`'s prototype chain because `config` is _created from_ the column properties object on every cell render. The setter, when invoked through `config`, creates a new definition which is "owned" by `config` and will therefore only be effective for the current render. Even if you were to set it on the correct property in the prototype chain, this is still the wrong place to do this because it only needs to be done once; the action would be redundant on all subsequent calls.)
+NOTE: It is assumed you will be calling the above setter on the object owning the property, _i.e.,_ the column properties object. (Specifically, do not invoke the setter through `getCell`'s `config` parameter. The object owning the definition is in `config`'s prototype chain because `config` is _created from_ the column properties object on every cell render. The setter, when invoked through `config`, creates a new definition which is "owned" by `config` and will therefore only be effective for the current render. Even if you were to set it on the correct object in the prototype chain, this is still the wrong place to do this because it only needs to be done once; the action would be redundant on subsequent `getCell` calls.)
 
 ## Image registry
 
@@ -256,7 +256,7 @@ rowHeaderProps.leftIcon = '';
 
 This works because the property is defined with a [self-defeating setter](https://github.com/openfin/fin-hypergrid/wiki/Icons#self-defeating-setter).
 
-Another way would be to delete the images from the registry (although that would render them unusable for any other purpose):
+Another way would be to delete the images from the registry (although that would render them unusable for any other purpose thereafter):
 
 ```javascript
 delete imageRegistry.checked;
@@ -265,4 +265,6 @@ delete imageRegistry.unchecked;
 
 ### Image size
 
-It is up to the cell renderer programmer to make sure the image is rendered neatly within the cell. The easiest way to do this is to not worry about it all, which works fine so long as you keep the images small (which is why we're referring to them as "icons"). In particular, keep the height ≤ the row height. As a general rule, you want to avoid defining a clipping region because of the cost: Clipping every cell will significantly slow down grid rendering. That said, you _could_ clip just those cells with images in danger of overflowing the cell boundaries. But of course you don't really want your image to be clipped anyway, right? So that is probably the wrong approach. On the other hand, having the image overflow the cell boundaries is even worse. Best advice is, again, to keep the images small.
+It is up to the cell renderer programmer to make sure the image is rendered neatly within the cell. The easiest way to do this is to not worry about it all, which works fine so long as you keep the images small (which is why we're referring to them as "icons"). In particular, keep the height ≤ the row height.
+
+As a general rule, you want to avoid defining a clipping region in your renderer because of the cost: Clipping every cell will significantly slow down grid rendering. That said, you _could_ clip just those cells with images in danger of overflowing the cell boundaries. But of course you don't really want your image to be clipped anyway, right? So that is probably the wrong approach. On the other hand, having the image overflow the cell boundaries is even worse. If the resulting speed is still adequate for your needs, go for it. But the best advice is, again, to keep the images small and you shouldn't have any issues.
