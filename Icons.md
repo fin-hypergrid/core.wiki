@@ -139,7 +139,7 @@ Remember that the icon properties are strings containing registered image _names
 
 ##### Self-defeating setter
 
-Note that a property defined as a getter as above is read-only and cannot be set to an explicit value. This is generally appropriate for a calculated value. That said, if you _do_ need to be able to subsequently reset such a property, first make sure it is "configurable" and then add the following "self-defeating" setter which redefines the property itself as a simple instance var:
+Note that a property defined as a getter as above is read-only and cannot be set to an explicit value. This is generally appropriate for a calculated value. That said, if you _do_ need to be able to subsequently reset such a property, first make sure it is "configurable" and then add the following "self-defeating" setter which redefines the property (both the getter and this setter itself) as a simple instance var:
 
 ```javascript
 iconDescriptor.configurable = true;
