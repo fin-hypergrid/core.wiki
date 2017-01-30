@@ -73,8 +73,8 @@ The reference to `config.value` above assumes it is not already a triplet, a fai
 Note that `getCell` is called for every cell, not just data cells, which provides the opportunity to set images on metadata cells (_e.g.,_ headers). For example, when the optional row numbers are turned on, Hypergrid automatically generates an additional column displayed to the left of all the other columns. The cells in this column for each data row contain a checkbox image + a data row number. To make the checkbox follow the row number rather than the other way around:
 
 ```javascript
-dataModel.getCell = function(config, rendererName) {
-    if (config.gridCell.x === -1) {
+grid.behavior.dataModel.getCell = function(config, rendererName) {
+    if (config.isHandleColumn && column.isDataRow) {
         var icon = images[config.isRowSelected ? 'checked' : 'unchecked'];
         config.value = [null, config.value, icon];
     }
