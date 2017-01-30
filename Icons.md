@@ -55,7 +55,7 @@ In the example above, the value `23` is displayed in the cell, along with a righ
 
 #### Set in `getCell`
 
-Applications can override the  data model's `getCell` method. As described in the `getCell` [wiki](https://github.com/openfin/fin-hypergrid/wiki/getCell), the method is passed a `config` object and a `rendererName` string. The standard implementation simply returns a reference to the named cell renderer.
+Applications can override the  data model's `getCell` method. As described in the *_[getCell](https://github.com/openfin/fin-hypergrid/wiki/getCell)_* wiki, the method is passed a `config` object and a `rendererName` string. The standard implementation simply returns a reference to the named cell renderer.
 
 The override can include logic to replace the value based on the cell coordinates. For example, the following implementation of a `getCell` override adds an age-dependent image to the right of the age value for each cell in the "age" column:
 
@@ -91,7 +91,7 @@ Images are specified declaratively as property values.
 
 #### Icon properties
 
-Hypergrid has a cascading structure of properties objects, beginning with the grid properties object; then specific columns extended from that object; and (optionally) specific cells extended from the column properties objects. Thus for example, if a column does not declare a specific property of its own, the value defaults to that of the grid property of the same name. (See the *_Properties_* wiki for more information.)
+Hypergrid has a cascading structure of properties objects, beginning with the grid properties object; then specific columns extended from that object; and (optionally) specific cells extended from the column properties objects. Thus for example, if a column does not declare a specific property of its own, the value defaults to that of the grid property of the same name. (See the *_[Properties](https://github.com/openfin/fin-hypergrid/wiki/Properties)_* wiki for more information.)
 
 Specify an image in one or more of the following properties:
 
