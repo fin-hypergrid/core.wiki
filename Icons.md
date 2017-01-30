@@ -118,7 +118,8 @@ Instead of declaring a primitive string value for a property, it is also possibl
 Let's suppose for example that you want to show a green, yellow, or red dot (using the "traffic light" metaphor) in all the cells in a specific column, as a function of each cell's value. Let us further suppose that this column contains a percentage and we want all values < 20% to appear red; all values > 80% to appear green; and all values in between to appear yellow.
 
 ```javascript
-var iconGetterDescriptor = {
+var iconDescriptor = {
+    enumerable: true,
     get: function() {
         return this.value < .2 ? 'red'
             : this.value > .8 ? 'green'
@@ -131,15 +132,21 @@ Object.defineProperty(grid.behavior.getColumn(3).properties, 'rightIcon', iconGe
 
 The execution context (the `this` value) for property getters is the relevant properties object itself, which will include at render time additional properties added by the renderer, such as `value` in the above.
 
-Note that a property defined as a getter in this way is read-only and cannot be set to an explicit value. This is generally appropriate for a calculated value. To subsequent set such a property (_i.e.,_ to override the getter), you must first delete the getter. This can be made transparent by adding the following setter to the property descriptor above:
+Note that a property defined as a getter in this way is read-only and cannot be set to an explicit value. This is generally appropriate for a calculated value. That said, if you do want to be able to subsequently reset such a property, first make sure it is "configurable" and then add the following setter which redefines the property itself as a simple instance var:
 
 ```javascript
-iconGetterDescriptor.configurable = true;
-iconGetterDescriptor.set = function(value) {
-    delete this.rightIcon; // undef the getter/setter (ie, delete self)
-    this.rightIcon = value; // define and set a simple prop
+iconDescriptor.configurable = true;
+iconDescriptor.set = function(value) {
+    Object.defineProperty(this, 'rightIcon', {
+        configurable: true,
+        enumerable: true,
+        writable: true,
+        value: value
+    });
 };
 ```
+
+NOTE: It is assumed you will be calling the above setter on the object owning the property, _i.e.,_ the column properties object. (Specifically, do not invoke the setter through `getCell`'s `config` parameter. The object owning the definition is in `config`'s prototype chain because `config` is _created from_ the column properties object on every cell render. The setter, when invoked through `config`, creates a new definition which is "owned" by `config` and will therefore only be effective for the current render. Even if you were to set it on the correct property in the prototype chain, this is still the wrong place to do this because it only needs to be done once; the action would be redundant on all subsequent calls.)
 
 ## Image registry
 
