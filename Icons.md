@@ -126,7 +126,7 @@ The following example chooses the same age-related right icon image as the progr
 var iconDescriptor = {
     enumerable: true,
     get: function() {
-        return 'ageDecade' + Math.floor(config.value / 10);
+        return 'ageDecade' + Math.floor(this.value / 10);
     }
 };
 
