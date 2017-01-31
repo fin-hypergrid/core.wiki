@@ -22,7 +22,7 @@ Normally, the data for a cell contains a single value to be formatted and displa
    * `null` or `undefined` to render nothing on the left side of the cell
 2. Center icon or display value
    * `Image` object - Renders the image into the cell, center-aligned
-   * A stringifiable value - Value is (optionally formatted and) rendered into the cell, aligned as per the cell's `halign` property
+   * A stringifiable value - Value is (optionally formatted and) rendered into the cell, aligned as per the cell's `halign` property. _(Note that calculator functions are not permitted here.)_
    * `null` or `undefined` - Renders nothing into the center of the cell
 3. Right icon
    * `Image` object - Renders the image into the cell, right-aligned
