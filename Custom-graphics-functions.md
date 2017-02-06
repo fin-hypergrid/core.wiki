@@ -38,6 +38,7 @@ Programmatic installation is made to a running grid (after instantiation). Use t
 To override an aliased method with a custom implementation programmatically:
 
 ```javascript
+var grid = new Hypergrid;
 grid.canvas.gc.simpleText = grid.canvas.bc.simpleText = myCustomFillTextMethod;
 ```
 
@@ -46,6 +47,7 @@ grid.canvas.gc.simpleText = grid.canvas.bc.simpleText = myCustomFillTextMethod;
 The default graphics context aliases (method synonyms) are defined in src/lib/Canvas.js:
 
 ```javascript
+var Canvas = require('fin-hypergrid/src/lib/Canvas');
 Canvas.graphicsContextAliases = {
     simpleText: 'fillText'
 };
@@ -58,6 +60,6 @@ var Canvas = require('fin-hypergrid/src/lib/Canvas.js');
 Canvas.graphicsContextAliases.altFont = 'font';
 ```
 
-In general, all cell renderers that use custom methods should set their defaults as shown above in case no implementation is assigned before the method is called. If you don't set a default, you _must_ assign an implementation declaratively before it is needed. 
+In general, _all_ cell renderers that use custom methods should set their defaults as shown above in case no implementation is assigned before the method is called. If you don't set a default, you _must_ assign an implementation declaratively before it is needed. 
 
 To summarize: On instantiation, each grid gets a `Canvas` object with a `gc` (graphics context) object (and a similar `bc` object) with all aliases pre-assigned as synonyms for their named methods. After instantiation, `grid.canvas.gc.simpleText` will hold a reference to `grid.canvas.gc.fillText`. Unless overridden, calls to the former are _exactly equivalent_ to calls to the latter in terms of performance (and in every other way).
