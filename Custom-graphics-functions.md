@@ -58,7 +58,6 @@ Canvas.graphicsContextAliases = {
 For example, to register `altFont` as an alias for `gc.font`, do the following before instantiating any grid objects:
 
 ```javascript
-var Canvas = require('fin-hypergrid/src/lib/Canvas.js');
 Canvas.graphicsContextAliases.altFont = 'font';
 ```
 
