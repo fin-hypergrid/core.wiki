@@ -2,7 +2,7 @@ A cell editor is an input control superimposed on the grid.
 
 ### API
 
-For detailed functional descriptions of overrideable methods, see {@link CellEditor}.
+For detailed functional descriptions of overrideable methods, see info on CellEditor.
 
 ### Usage
 
@@ -43,7 +43,7 @@ dataModel.getCellEditorAt = function(columnIndex, rowIndex, declaredEditorName, 
 ```
 
 Notes:
-1. See {@link DataModel#getCellEditorAt|getCellEditorAt} for parameter details.
+1. See DataModel#getCellEditorAt for parameter details.
 2. The method override above pertains to this grid instance. To affect all instances, override the prototype's definition.
 3. The ellipsis (...) in the sample code above selects a specific cell (or column). Otherwise the assignment would affect all cells in the grid which is usually not what we want to do.
 
@@ -82,7 +82,7 @@ var Checkbox = CellEditor.extend('Checkbox', {
 grid.cellEditors.add(Checkbox);
 ```
 
-A word about {@link https://mustache.github.io|mustache} data merge variables. These are useful for decorating the cell editor's markup with state. For example, `{{chkattr}}` in the above is such a variable, intended as a placeholder for a `checked` attribute in the `<input>` tag. Mustache variables are defined on the instantiation `options` object at grid render time:
+A word about [mustache](https://mustache.github.io) data merge variables. These are useful for decorating the cell editor's markup with state. For example, `{{chkattr}}` in the above is such a variable, intended as a placeholder for a `checked` attribute in the `<input>` tag. Mustache variables are defined on the instantiation `options` object at grid render time:
 
 ```javascript
 dataModel.getCellEditorAt = function(columnIndex, rowIndex, declaredEditorName, options) {
@@ -119,7 +119,7 @@ grid.cellEditors.add(CellEditor.extend('Checkbox', {
 }));
 ```
 
-Custom cell editors are generally easy to create. The above example is more complicated than usual because it uses a `defineProperty` {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty|accessor descriptor}, necessary to define a getter. (You cannot use getter/setter literal syntax here as you can in a true prototype object.) See _Create a custom cell editor_ below for more information.
+Custom cell editors are generally easy to create. The above example is more complicated than usual because it uses a `defineProperty` [accessor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty), necessary to define a getter. (You cannot use getter/setter literal syntax here as you can in a true prototype object.) See _Create a custom cell editor_ below for more information.
 
 Tip: Best practice is to define custom cell editors when feasible rather than using the `options` instantiation parameter to override instance members.
 
@@ -153,31 +153,31 @@ As an alternative to dealing with `columnIndex` at all, `options.column.name` co
  
 `rowIndex` is the position in the data row, offset by the number of header rows -- which is all the rows above the first data row, including the filter row.
 
-See the full {@link DataModel#getCellEditorAt|getCellEditorAt} API.
+See the full DataModel#getCellEditorAt API.
 
 ### Preregistered Cell Editors
 
 The following cell editors are preregistered in `grid.cellEditors`. See each for its template and notes on browser limitations.
 
-* {@link http://openfin.github.io/fin-hypergrid/doc/Color.html|Color}
-* {@link http://openfin.github.io/fin-hypergrid/doc/ComboBox.html|ComboBox}
-* {@link http://openfin.github.io/fin-hypergrid/doc/Date.html|Date}
-* {@link http://openfin.github.io/fin-hypergrid/doc/Number.html|Number}
-* {@link http://openfin.github.io/fin-hypergrid/doc/Slider.html|Slider}
-* {@link http://openfin.github.io/fin-hypergrid/doc/Spinner.html|Spinner}
-* {@link http://openfin.github.io/fin-hypergrid/doc/Textfield.html|Textfield}
+* [Color](http://openfin.github.io/fin-hypergrid/doc/Color.html)
+* [Combobox](http://openfin.github.io/fin-hypergrid/doc/ComboBox.html)
+* [Date](http://openfin.github.io/fin-hypergrid/doc/Date.html)
+* [Number](http://openfin.github.io/fin-hypergrid/doc/Number.html)
+* [Slider](http://openfin.github.io/fin-hypergrid/doc/Slider.html)
+* [Spinner](http://openfin.github.io/fin-hypergrid/doc/Spinner.html)
+* [Textfield](http://openfin.github.io/fin-hypergrid/doc/Textfield.html)
 
 ### Development
 
 Custom cell editor development falls into two broad classes:
-* General (graphical) editors &mdash; extend from {@link CellEditor}
-* Text editors &mdash; extend from {@link Textfield} (which itself extends from `CellEditor`)
+* General (graphical) editors &mdash; extend from CellEditor
+* Text editors &mdash; extend from Textfield (which itself extends from `CellEditor`)
 
 Development of **text-based cell editors** is relatively simple because they consist of a single `<input>` element and use localizers (formatters/de-formatters) to do the heavy lifting.
 
-#### Get the {@link Textfield} base class
+#### Get the Textfield base class
 
-All custom text cell editors extend from the {@link Textfield} constructor. {@link Textfield} is preregistered in `grid.cellEditors`, making it is accessible via `get`:
+All custom text cell editors extend from the Textfield constructor. Textfield is preregistered in `grid.cellEditors`, making it is accessible via `get`:
 
 ```javascript
 var Textfield = grid.cellEditors.get('textfield');
@@ -191,7 +191,7 @@ var Textfield = require('fin-hypergrid/src/cellEditors/Textfield');
 
 #### Create a custom cell editor
 
-Cell editors are "classes" that extend from `CellEditor` (or a descendant thereof). Here's a simple extension of {@link Textfield} that limits input to 5 chars (for _hh:mm_) by modifying the template:
+Cell editors are "classes" that extend from `CellEditor` (or a descendant thereof). Here's a simple extension of Textfield that limits input to 5 chars (for _hh:mm_) by modifying the template:
 
 ```javascript
 var template = Textfield.prototype.template.replace(' ', ' maxlength="5" ');
@@ -201,7 +201,7 @@ var Time = Textfield.extend('Time', {
 });
 ```
 
-The above creates a custom "class" `Time` using _prototypal inheritance_ to extend (inherit from) `Textfield` (which itself was extended from `CellEditor`). See {@link http://github.com/joneit/extend-me} for details on this `extend` function. In a nutshell:
+The above creates a custom "class" `Time` using _prototypal inheritance_ to extend (inherit from) `Textfield` (which itself was extended from `CellEditor`). See [extend-me](http://github.com/joneit/extend-me) for details on this `extend` function. In a nutshell:
 * The object literal contains the new constructor's prototype members (which may include overrides of members on the base class's prototype).
 * On instantiation, the `initialize` method is called on every ancestor prototype first, from most senior to most recent, before our prototype's version is called._
 * The optional class name (`'Time'`, in this case) aids in debugging.
@@ -271,9 +271,9 @@ var Time = Textfield.extend({
 
 Without validation, data may be saved incorrectly or not at all. With validation, the user is informed of the problem and has the opportunity to correct it.
 
-Validation is provided by the localizer in an {@link localizerInterface#invalid|invalid} method. See `hhmm`'s implementation of `invalid()` for an example.
+Validation is provided by the localizer in an localizerInterface#invalid method. See `hhmm`'s implementation of `invalid()` for an example.
 
-The localizer's `invalid` method is called automatically by the cell editor's {@link CellEditor#validateEditorValue|validateEditorValue} method, returning `true` or an error message on validation failure.
+The localizer's `invalid` method is called automatically by the cell editor's CellEditor#validateEditorValue method, returning `true` or an error message on validation failure.
 
 Alternatively, you can override `validateEditorValue` with your own logic that doesn't depend on the localizer.
 
@@ -281,7 +281,7 @@ Alternatively, you can override `validateEditorValue` with your own logic that d
 
 Validation failure triggers an _error effect,_ giving the user the opportunity to re-edit the value instead of just discarding it and closing.
 
-Specifically, the cell editor its {@link CellEditor#errorEffectBegin|errorEffectBegin} method with the error message. This in turn calls the error effect function in {@link CellEditor#errorEffect|errorEffect} which is {@link module:effects.shaker|shaker} by default.
+Specifically, the cell editor its CellEditor#errorEffectBegin method with the error message. This in turn calls the error effect function in CellEditor#errorEffect which is module:effects.shaker by default.
 
 After every third failure in an editing session, an alert is displayed:
 
@@ -293,7 +293,7 @@ Invalid value. To resolve, do one of the following:
     * Cancel editing by pressing the "esc" (escape) key.
 </pre>
 
-If an error message was returned by `invalid` and/or the localizer has a defined {@link localizerInterface#expectation|expectation} message, they will be included in the alert:
+If an error message was returned by `invalid` and/or the localizer has a defined localizerInterface#expectation message, they will be included in the alert:
 
 <pre style="font-family:monospace;margin:0 3em;padding:1em;border:1px solid grey;background:#DDD">
 Additional information about this error:
@@ -421,7 +421,7 @@ var hhmm = {
 
 The state of the graphical elements needs to be loaded (set) at the beginning of an edit session, as implied by the primitive data. In this example, the only GUI element is the AM/PM toggle, set based on the time's relation to noon.
 
-GUI elements are initialized by overriding the {@link CellEditor#setEditorValue|setEditorValue} method:
+GUI elements are initialized by overriding the CellEditor#setEditorValue|setEditorValue method:
 
 ```javascript
 var NOON = 12 * 60;
@@ -434,7 +434,7 @@ Time.prototype.setEditorValue = function(value) {
 
 #### Saving GUI state: Delayed Paradigm
 
-For the _Delayed Paradigm_ only, GUI state needs to be saved at the conclusion of an edit session but before saving. This is done by overriding the {@link CellEditor#setEditorValue|setEditorValue} method.
+For the _Delayed Paradigm_ only, GUI state needs to be saved at the conclusion of an edit session but before saving. This is done by overriding the CellEditor#setEditorValue|setEditorValue method.
 
 The GUI state is inspected and used used to either:
 1. **Decorate the text** input before it is run through the parser; or
@@ -513,4 +513,4 @@ Finally, for some good news: We can discard the `setEditorValue` and `getEditorV
 
 Purely graphical editors (with no text box) would descend directly from `CellEditor`.
 
-One thing to keep in mind about these is that while the dimensions of the container element are automatically constrained to those of the cell, the child GUI elements can nonetheless be rendered by the browser _outside_ the div. This is useful when your GUI cannot all fit inside the cell boundaries. Just make sure the {@link https://developer.mozilla.org/en-US/docs/Web/CSS/overflow|overflow} CSS property is set to `visible` (which is the default). 
+One thing to keep in mind about these is that while the dimensions of the container element are automatically constrained to those of the cell, the child GUI elements can nonetheless be rendered by the browser _outside_ the div. This is useful when your GUI cannot all fit inside the cell boundaries. Just make sure the [overflow]( https://developer.mozilla.org/en-US/docs/Web/CSS/overflow) CSS property is set to `visible` (which is the default). 
