@@ -25,7 +25,8 @@ Declarative installation is made before grid instantiation. Use this type of ins
 To assign an implementation to `simpleText` declaratively, add it to the `graphics` object.
 
 ```javascript
-var graphics = require('fin-hypergrid/src/lib/graphics');
+var graphics = fin.Hypergrid.lib.graphics; // if using build file
+var graphics = require('fin-hypergrid/src/lib/graphics'); // if using npm module
 graphics.simpleText = myCustomFillTextMethod;
 ```
 
@@ -47,7 +48,8 @@ grid.canvas.gc.simpleText = grid.canvas.bc.simpleText = myCustomFillTextMethod;
 The default graphics context aliases (method synonyms) are defined in src/lib/Canvas.js:
 
 ```javascript
-var Canvas = require('fin-hypergrid/src/lib/Canvas');
+var Canvas = fin.Hypergrid.lib.Canvas; // if using build file
+var Canvas = require('fin-hypergrid/src/lib/Canvas'); // if using npm module
 Canvas.graphicsContextAliases = {
     simpleText: 'fillText'
 };
