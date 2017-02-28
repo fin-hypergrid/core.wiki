@@ -39,7 +39,7 @@ The full list of options that can be passed to the constructor can be found [her
 ```
 
 It will look like this
-<img src="fin-hypergrid/images/README/simple.png">
+<img src="https://github.com/openfin/fin-hypergrid/blob/master/images/README/simple.png?raw=true">
 
-Click [here](http://openfin.github.io/fin-hypergrid/demo/minimal.html) to see the live demo.
+Click [here](http://openfin.github.io/fin-hypergrid/example.html) to see the live demo.
 and That's it!
