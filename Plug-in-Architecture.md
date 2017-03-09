@@ -226,7 +226,7 @@ var myComplexPlugin = {
         grid.mixIn.call(grid.behavior, {
             /* behavior members go here */
         };
-        grid.mixIn.call(grid.dataModel, ({
+        grid.mixIn.call(grid.dataModel, {
             /* dataModel members go here */
         };
     }
