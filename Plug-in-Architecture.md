@@ -240,9 +240,9 @@ function HyperPlugin(grid) {
     this.grid = grid;
 }
 
-Hyperfilter.prototype.name: 'HyperPlugin';
-Hyperfilter.prototype.prop: ...;
-Hyperfilter.prototype.minRowCount: function() { return this.grid.getRowCount(); };
+HyperPlugin.prototype.name: 'HyperPlugin';
+HyperPlugin.prototype.prop: ...;
+HyperPlugin.prototype.minRowCount: function() { return this.grid.getRowCount(); };
 ```
 
 When the above plug-in is installed, HyuperPlugin is instantiated, and the new object is saved in `myGrid.plugins.hyperPlugin`. You can then call on the plug-in like this:
