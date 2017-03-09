@@ -248,7 +248,7 @@ HyperPlugin.prototype.minRowCount: function() { return this.grid.getRowCount(); 
 When the above plug-in is installed, HyuperPlugin is instantiated, and the new object is saved in `myGrid.plugins.hyperPlugin`. You can then call on the plug-in like this:
 
 ```javascript
-myGrid.plugins.hyperPlugi.minRowCount()`
+myGrid.plugins.hyperPlugin.minRowCount()`
 ```
 
 Note by the way how the first character of the name is always forced to lower case.
