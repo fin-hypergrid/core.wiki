@@ -4,11 +4,11 @@ Hypergrid maintains a set of `properties` objects, arranged in a hierarchy.
 
 Given a grid instance, `var grid = New Hypergrid`:
 
-1. **Grid:** At the root of the hierarchy is a single `grid.properties` object.*
+1. **Grid:** At the root of the hierarchy is a single `grid.properties` object.[*](#_______________)
 2. **Column:** Each column object `column` has its own `column.properties` object, extended from `grid.properties`.
 3. **Cell:** These are optional and only created as needed for individual cells, extended from its column's properties object. See [_Accessing cell properties_](#accessing-cell-properties) below for more info.
 
-The hierarchy effects a cascade, which is to say that the grid is rendered according to the values of the properties in its properties object (except where overridden by properties of the same names in each column's properties object (except where overridden by properties of the same names in each cell's properties object)). Or, put another way, a each cell's properties are the grid properties + overrides from the column properties + overrides from the cell properties.
+The hierarchy effects a cascade, which is to say that the grid is rendered according to the values of the properties in its properties object (except where overridden by properties of the same names in each column's properties object (except where overridden by properties of the same names in each cell's properties object)). Or, put another way, each cell's properties are the sum of the grid properties + overrides from the column properties + overrides from the cell properties.
 
 For example, consider a specific property, `color`. This property accepts a [CSS color spec](https://developer.mozilla.org/en-US/docs/Web/CSS/color) for rendering text. To set the text color for the entire grid (_i.e.,_ all cells of all columns) to red, simply set it on the grid properties object:
 ```javascript
@@ -40,5 +40,5 @@ That said, if you prefer to work with a cell properties object directly, you can
 
 Finally, to attach an entire properties object to a cell, you can call `setCellProperties()`.
 
-\_________________________<br>
+#### _______________
 \* Though not relevant to the present discussion, be aware that `grid.properties` is not actually the base object, itself having been extended from a `grid.theme` object, which in turn was extended from `Hypegrid.defaults` (a.k.a. `Hypergrid.properties`). The `theme` layer is where skin adjustments are applied and where dynamic grid property getter/setters live; the `defaults` layer contains the default definitions for all properties for all your grid instances.
