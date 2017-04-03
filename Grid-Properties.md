@@ -1,0 +1,41 @@
+Hypergrid maintains a set of `properties` objects, arranged in a hierarchy.
+
+> **Advisory:** Before continuing, the reader should have a firm grasp of JavaScript's system of [prototypal inheritance](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Inheritance_and_the_prototype_chain), specifically [as pertains to plain objects](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Inheritance_and_the_prototype_chain#With_Object.create): How the prototype chain works at a basic level with plain objects (_i.e.,_ without regard to object constructors and methods) and what it means for an object to have been _extended from_ another object.
+
+Given a grid instance, `var grid = New Hypergrid`:
+
+1. **Grid:** At the root of the hierarchy is a single `grid.properties` object.*
+2. **Column:** Each column object `column` has its own `column.properties` object, extended from `grid.properties`.
+3. **Cell:** These are optional and only created as needed for individual cells, extended from its column's properties object. See [_Accessing cell properties_](#accessing-cell-properties) below for more info.
+
+The hierarchy effects a cascade, which is to say that the grid is rendered according to its properties object, except where overridden by column or cell properties. Or, from another point of view, a each cell's properties are the grid properties + overrides from the column properties + overrides from the cell properties.
+
+For example, consider a specific property, `color`. This property accepts a [CSS color spec](https://developer.mozilla.org/en-US/docs/Web/CSS/color) for rendering text. To set the text color for the entire grid (_i.e.,_ all cells of all columns) to red, simply set it on the grid properties object:
+```javascript
+grid.properties.color = 'red';
+```
+
+To set only one column to red, set it on the column properties object:
+```javascript
+var column = grid.behavior.getColumn(3);
+column.properties.color = 'red';
+```
+
+To set all but one column to red:
+```javascript
+grid.properties.color = 'red';
+var column = grid.behavior.getColumn(3);
+column.properties.color = Hypergrid.defaults.color;
+```
+
+It is also possible to control grid properties programmatically. See [_Dynamic Grid Properties_](https://github.com/openfin/fin-hypergrid/wiki/Dynamic-Grid-Properties) for more information. 
+
+#### Accessing cell properties
+
+Accessing cell properties is not as straight-forward as accessing column and grid properties because cell properties objects are only created as needed. This is because Hypergrid does not model individual cells; there are no ~~`cell`~~ objects so you cannot simply say ~~`cell.properties`~~.
+
+Rather, individual cell properties are accessed via the various `getCellProperty()` and `setCellProperty()` methods, which is the recommended approach.
+
+That said, if you prefer to work with a cell properties object directly, you can call `getCellProperties()`. However, if the cell does not have a properties object, this method will return its column's properties object instead, which is fine if you only intend to reference properties read-only. But if you wish to create a new cell property, you must call `getCellOwnProperties()` instead, which is similar except that if the cell had no properties object before, it will create an empty one and return it. However, you should only call this method when you intend to create a new cell property because otherwise you will end up littering your grid with empty cell properties objects which will eventually fill memory and are also not performant.
+
+Finally, to attach an entire properties object to a cell, you can call `setCellProperties()`.
