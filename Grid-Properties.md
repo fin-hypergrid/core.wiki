@@ -21,12 +21,20 @@ var column = grid.behavior.getColumn(3);
 column.properties.color = 'red';
 ```
 
-To set all but one column to red:
+To set _all but one_ column to red:
 ```javascript
 grid.properties.color = 'red';
 var column = grid.behavior.getColumn(3);
-column.properties.color = Hypergrid.defaults.color;
+column.properties.color = grid.theme.color;
 ```
+
+To set a particular cell to red, set it on the cell properties object:
+```javascript
+var column = grid.behavior.setCellProperty(99, 3, 'color', 'red');
+```
+which sets the color of only the cell on the 100th row in column 3 to red. Be careful when using the row index, which is subject to change if rows are added or deleted above it!
+
+#### Dynamic Grid Properties
 
 It is also possible to control grid properties programmatically. See [_Dynamic Grid Properties_](https://github.com/openfin/fin-hypergrid/wiki/Dynamic-Grid-Properties) for more information. 
 
