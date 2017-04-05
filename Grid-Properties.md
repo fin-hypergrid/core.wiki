@@ -30,7 +30,7 @@ column.properties.color = grid.theme.color;
 
 To set a particular cell to red, set it on the cell properties object:
 ```javascript
-var column = grid.behavior.setCellProperty(99, 3, 'color', 'red');
+grid.behavior.setCellProperty(99, 3, 'color', 'red');
 ```
 which sets the color of only the cell on the 100th row in column 3 to red. Be careful when using the row index, which is subject to change if rows are added or deleted above it!
 
@@ -42,11 +42,26 @@ It is also possible to control grid properties programmatically. See [_Dynamic G
 
 Accessing cell properties is not as straight-forward as accessing column and grid properties because cell properties objects are only created as needed. This is because Hypergrid does not model individual cells; there are no ~~`cell`~~ objects so you cannot simply say ~~`cell.properties`~~.
 
-Rather, individual cell properties are accessed via the various `getCellProperty()` and `setCellProperty()` methods, which is the recommended approach.
+Rather, individual cell properties are accessed via the various `getCellProperty()` and `setCellProperty()` methods, which is the recommended approach. (See above example.)
 
-That said, if you prefer to work with a cell properties object directly, you can call `getCellProperties()`. However, if the cell does not have a properties object, this method will return its column's properties object instead, which is fine if you only intend to reference properties read-only. But if you wish to create a new cell property, you must call `getCellOwnProperties()` instead, which is similar except that if the cell had no properties object before, it will create an empty one and return it. However, you should only call this method when you intend to create a new cell property because otherwise you will end up littering your grid with empty cell properties objects which will eventually fill memory and are also not performant.
+That said, if you prefer to work with a cell properties object directly, you can call `getCellProperties()`. However, if the cell does not have a properties object, this method will return its column's properties object instead, which is fine if you only intend to reference properties read-only. But if you wish to create a new cell property, you must call `getCellOwnProperties()` instead, which is similar except that if the cell had no properties object before, it will create an empty one and return it. Both of the following do the same thing:
+```javascript
+var cellProps = grid.behavior.getCellOwnProperties(99, 3);
+cellProps.color = 'red';
 
-Finally, to attach an entire properties object to a cell, you can call `setCellProperties()`.
+var column = grid.behavior.getColumn(3);
+column.setCellProperty(99, 'color', 'red');
+```
+Only call this method when you intend to create a new cell property because otherwise you will end up littering your grid with empty cell properties objects which will eventually fill memory and are also non-performant.
+
+Finally, to attach an entire properties object to a cell, you can call `setCellProperties()`:
+```javascript
+grid.behavior.setCellProperties(99, 3, { color: 'red' });
+```
+
+#### `CellEvent` objects
+
+`CellEvent` objects are used extensively internally. These objects are created when cells are laid out for rendering. They contain many internal properties (mostly getters, actually) as well as access to the cell's `properties` object similar to the above. See the _Working with CellEvent objects_ wiki for more information.
 
 #### _______________
 \* Though not relevant to the present discussion, be aware that `grid.properties` is not actually the base object, itself having been extended from a `grid.theme` object, which in turn was extended from `Hypegrid.defaults` (a.k.a. `Hypergrid.properties`). The `theme` layer is where skin adjustments are applied and where dynamic grid property getter/setters live; the `defaults` layer contains the default definitions for all properties for all your grid instances.
