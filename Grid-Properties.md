@@ -44,13 +44,12 @@ Accessing cell properties is not as straight-forward as accessing column and gri
 
 Rather, individual cell properties are accessed via the various `getCellProperty()` and `setCellProperty()` methods, which is the recommended approach. (See above example.)
 
-That said, if you prefer to work with a cell properties object directly, you can call `getCellProperties()`. However, if the cell does not have a properties object, this method will return its column's properties object instead, which is fine if you only intend to reference properties read-only. But if you wish to create a new cell property, you must call `getCellOwnProperties()` instead, which is similar except that if the cell had no properties object before, it will create an empty one and return it. Both of the following do the same thing:
+That said, if you prefer to work with a cell properties object directly, you can call `getCellProperties()`. However, if the cell does not have a properties object, this method will return its column's properties object instead, which is fine if you only intend to reference properties read-only. But if you wish to add a new property to a cell properties object, you must call `addCellProperties()` instead. If the cell had no properties object before, it will create an empty one and `Object.assign` new new properties to it. Both of the following do the same thing:
 ```javascript
-var cellProps = grid.behavior.getCellOwnProperties(99, 3);
-cellProps.color = 'red';
-
 var column = grid.behavior.getColumn(3);
 column.setCellProperty(99, 'color', 'red');
+
+var cellProps = grid.behavior.addCellProperties(99, 3, { color: 'red' });
 ```
 Only call this method when you intend to create a new cell property because otherwise you will end up littering your grid with empty cell properties objects which will eventually fill memory and are also non-performant.
 
