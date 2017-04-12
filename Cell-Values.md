@@ -28,13 +28,17 @@ function myCellRenderer(gc, config) {
 }
 ```
 
-`exec` calls the calculator in a standard way (see _[Calculator Calling Conventions](#calculator-calling-conventions),_ below). A standard is necessary if your data model performs any data analytics, by which we mean observing the values in cells.
+`exec` calls the calculator in a standard way (see _[Calculator Calling Conventions](#calculator-calling-conventions),_ below).
 
-A data model that simply returns the data does no analytics. But a data model that provides any additional services, such as filtering or sorting on the client, will need to compare values between rows, and therefore will need to know how to call calculators, when present, to get those values.
+A standard is necessary if your data model performs any data analytics, by which we mean observing the values in cells. A data model that simply returns the data does no analytics. But a data model that provides any additional services, such as filtering or sorting on the client, will need to compare values between rows, and therefore will need to know how to call calculators, when present, to get those values.
 
-The data model has very limited information about cell, including only the cell's data coordinates, column name, type, and calculator. Unlike the cell renderer, it may not make any assumptions, and therefore always needs to check for a calculator, and if found needs to call it on its own, using the same calling convention as the cell renderers.
+The data model has very limited information about the cell, including only the cell's data coordinates, column name, type, and calculator. Unlike the cell renderer, it may not make any assumptions, and therefore always needs to check for a calculator, and if found needs to call it on its own, using the same calling convention as the cell renderers.
 
 ### Calculator Calling Conventions
-The standard calculator calling convention, as embodied by `Hypergrid.defaults.exec`, consists of two parameters, a hash of all the columns in the grid row (keyed by column name) and a string containing the name of the present column.
+
+The standard calculator calling convention, as embodied by `Hypergrid.defaults.exec`, consists of two parameters:
+
+1. A hash containing all the values of all the columns in the current grid row (keyed by column name)
+2. A string containing the name of the present column
 
 You are free to choose a different standard for your calling convention; but if your data model performs any analytics, it must use the same standard. You can easily override `exec` (owned by the `Hypergrid.defaults` object), but note that the `config` object, including `config.exec`, is only useful for rendering. It is constructed at render time to reflect the specific cell being rendered and is not applicable to other cells. It is made available to the cell renderer only but is never available to the data model.
