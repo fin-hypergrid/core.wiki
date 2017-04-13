@@ -21,7 +21,7 @@ The descendant objects of `grid.properties` (discussed in the _Grid Properties_ 
 
 ### Where do I find the grid state object?
 
-The `grid.properties` object has been engineered to serve as the grid's state object, by inclusion of a number of specialized _dynamic grid properties_ that reference the descendant `properties` objects in a hierarchy that describes their relationship to the grid. For example, the `columns` dynamic grid property returns an object whose keys are the column names and whose values are the repective column properties objects.
+The `grid.properties` object has been engineered to serve as the grid's state object, by inclusion of a number of specialized _dynamic grid properties_ that reference the descendant `properties` objects in a hierarchy that describes their relationship to the grid. For example, the `columns` dynamic grid property produces (getter) and consumes (setter) an object whose keys are the column names and whose values are the repective column properties objects.
 
 ### Dynamic grid properties
 
@@ -37,7 +37,7 @@ These conduit properties are:
 * `columnIndexes` — ordered list of column indexes
 * `columnNames` — ordered list of column names
 
-All of the above properties are implemented as getters/setters ("dynamic properties") on the grid properties object. Therefore, they should be used sparingly because they are algorithms and are not performant. These properties are typically set once, after the grid has been created and has data, although they can be reset later)
+All of the above properties are implemented as getters/setters ("dynamic properties") on the grid properties object. Use them sparingly because they are algorithms and not performant. These properties are typically set once, after the grid has been created and has data. Although they can be reset later, this is not recommended when performance is a factor.
 
 Examples of the shape of each of above properties as they appear in a state object can be found following the next section.
 
@@ -84,7 +84,9 @@ jQuery.when([getMyData(), getMyState()]).then(function(data, state) {
     putMyState(jsonWithCustomHeadersOnly);
 });
 ```
-In the above, `getMyData`, `getMyState`, and `putMyState` are presumably RESTful calls to your data store, where `getMyState` returns the following JSON:
+In the above, `getMyData`, `getMyState`, and `putMyState` are presumably RESTful calls to your data store.
+
+`getMyState` returns the following JSON:
 ```json
 {
     "columns": {
