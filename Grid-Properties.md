@@ -4,10 +4,10 @@ Hypergrid maintains a set of `properties` objects, arranged in a hierarchy.
 
 Given a grid instance, `var grid = New Hypergrid`:
 
-1. **`Hypegrid.defaults`** (synonym: `Hypergrid.properties`): At the root of the properties hierarchy is the common `defaults` object, containing the default definitions for (all the properties that need defaults) for all all the properties of all of the following descending objects.
-2. **`grid.theme`**  Each grid instance starts with this `theme` layer, which is where skin adjustments are applied and where dynamic grid property getter/setters live.
-2. **`grid.properties`** Each grid instance continues with this `properties` layer, which contains the grid's "own" properties. These are adjustments specific to this particular grid instance.
-2. **`column.properties`** Each `Column` object `column` has its own `column.properties` object, extended from `grid.properties`.
+1. **`Hypegrid.defaults`** (synonym: `Hypergrid.properties`): At the root of the properties hierarchy is the `defaults` object, common to all grid instances, containing the default definitions for all the properties of all of the following descending objects.
+2. **`grid.theme`**  Each grid instance starts with it's own `theme` layer, which is where skin adjustments are applied.
+2. **`grid.properties`** Each grid instance continues with this `properties` layer, which contains the grid's "own" properties, including its dynamic grid property setters/getters.
+2. **`column.properties`** Each column object has its own `properties` object, extended from `grid.properties`.
 3. **Cell:** These are optional and only created as needed for individual cells, extended from its column's properties object. See [_Accessing cell properties_](#accessing-cell-properties) below for more info.
 
 The hierarchy effects a cascade, which is to say that the each cell of the grid is rendered according to the "sum" of each of the layers described above.
