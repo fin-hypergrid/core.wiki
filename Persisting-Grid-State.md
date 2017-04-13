@@ -4,15 +4,30 @@ This wiki discusses what is meant by _grid state_ and how to "persist" (load and
 
 ### What is grid state?
 
-Collectively, all the `properties` objects discussed in the [_Grid Properties_](https://github.com/openfin/fin-hypergrid/wiki/Grid-Properties) wiki describe the state of the grid.
+Collectively, all the `properties` objects discussed in the _Grid Properties_ wiki describe the state of the grid.
 
-### What is a state object?
+> **Advisory:** The reader is urged to give the [_Grid Properties_](https://github.com/openfin/fin-hypergrid/wiki/Grid-Properties) wiki a thorough read before proceeding!
 
-A single object that contains all the properties from the various `properties` objects is called a "grid state object." 
+### What is a Hypergrid state object?
 
-Hypergrid's `saveState` produces just such an object as output, while the `loadState` method accepts the same sort of object as input. These methods are useful for "persisting state" to a server and reloading it again in the future.
+A  _Hypergrid state object_ is a single object that contains all the _own properties_ from the various objects that make up a Hypergrid instance:
 
-These two methods produce and accept a state object that looks very much like the grid `properties` object — except with the following additional properties:
+* **The properties owned by the `grid.properties` layer of the hierarchy**
+Although the full set of grid properties are visible in `grid.properties` due to JavaScript's prototypal inheritance, the state object is only interested in the `grid.properites`'s "own" properties, those properties actually owned by that layer and not those owned by its ancestors, `grid.theme` and `Hypergrid.defaults`, which these properties override.
+* **The properties owned by the descendant `properties` layers**
+The descendant objects of `grid.properties` (discussed in the _Grid Properties_ wiki), belong to objects instantiated and referenced directly or indirectly by `grid`, such as the column `properties` objects (`grid.behavior.getColumns().map(column => column.properties)`).
+
+`grid.saveState()` returns a serialized version of such a state object can serve as a JSON datagram, useful for _persisting state_ on a remote server, and consumable by `grid.loadState()`.
+
+### Where do I find the grid state object?
+
+The `grid.properties` object has been engineered to serve as the grid's state object, by inclusion of a number of specialized _dynamic grid properties_ that reference the descendant `properties` objects in a hierarchy that describes their relationship to the grid. For example, the `columns` dynamic grid property returns an object whose keys are the column names and whose values are the repective column properties objects.
+
+### Dynamic grid properties
+
+The following dynamic grid properties can be thought of as "pseudo-properties" because although they are members of `grid.properties`, they do not in fact alter or refer to any actual _grid_ properties. Instead they serve as "conduits" to the descendant `properties` objects, packaging them all together in one persistable grid state object.
+
+These conduit properties are:
 
 * `columns` - a collection of column properties objects, keyed by column name
 * `cells` - a collection of cell properties objects, keyed by subgrid, row index, and column name
@@ -22,40 +37,11 @@ These two methods produce and accept a state object that looks very much like th
 * `columnIndexes` — ordered list of column indexes
 * `columnNames` — ordered list of column names
 
-Notes:
-1. All of the above properties are:
-   * optional
-   * implemented as dynamic grid properties (getters/setters) and should be used sparingly
-   * typically set once, after the grid has been created and has data (but can be reset later)
-1. The `cells` and `rows` properties are of limited usefulness; see caveats below
-1. The `subgrids` property references subgrids by name, all of which need to be pre-registered in the `dataModels` hash (see _[Resources](#resources),_ below).
+All of the above properties are implemented as getters/setters ("dynamic properties") on the grid properties object. Therefore, they should be used sparingly because they are algorithms and are not performant. These properties are typically set once, after the grid has been created and has data, although they can be reset later)
 
-#### `columns`
+Examples of the shape of each of above properties as they appear in a state object can be found following the next section.
 
-```javascript
-var state = {
-    ...
-    columns: {
-        memberHeight: {
-            halign: 'right',
-            format: 'foot'
-        },
-        memberWeight: {
-            halign: 'right',
-            strikeThrough: true,
-            format: 'stone'
-        },
-        memberBMI: {
-            halign: 'right',
-            calculator: 'bmiuk'
-        }
-    },
-    ...
-};
-
-```
-
-#### Dynamic column properties
+### Dynamic column properties
 
 Besides the dynamic _grid_ properties discussed above, there are also several dynamic _column_ properties:
 * `column.property.index`
@@ -64,10 +50,10 @@ Besides the dynamic _grid_ properties discussed above, there are also several dy
 * `column.property.header`
 * `column.property.calculator`
 
-Some of these get special treatment, as described in the following subsections.
+Some of these get special treatment by `loadState` and `saveState`, as described in the following subsections.
 
 ##### `column.property.index` and `column.property.name`
-These two properties, `index` and `name`, are not settable and should not be included in the state object given to `loadState`. They are also marked as non-enumerable, which means that will not be listed in the output of `saveState`.
+These two properties, `index` and `name`, are read-only. They are not settable and should not be included in the state object given to `loadState`. They are also marked as non-enumerable, which means that will never be included in the output of `saveState`.
 
 ##### `column.property.header`
 The `header` dynamic column property provides property access to the text to be displayed in the column header. (If not set, the column name is displayed.)
@@ -76,7 +62,7 @@ If your column headers have been automatically generated from the column names, 
 
 In practical terms, headers are typically generated by supplying a column schema on grid instantiation generated by `fields.getSchema(data)` (see _[Resources](#resources),_ below). In this case, the "headerifying" function is accessible in `fields.titleize`. (The default `titleize` function, used by `getSchema`, separates camel-case or hyphenated or underscore-separated column names into words with initial capitals. You may override this function if your specs differ.)
 
-The following example uses jQuery's deferreds just by way of example (not an endorsement):
+The following example uses jQuery's deferreds to fetch the data and the state just by way of example (not an endorsement):
 ```javascript
 jQuery.when([getMyData(), getMyState()]).then(function(data, state) {
     var schema = fields.getSchema(data); // generates headers from names
@@ -126,13 +112,50 @@ In any case, the `column.property.calculator` property _getter_ always returns t
 
 Which overload you use depends on how you prefer to persist your calculators. Calculators are JavaScript code. If you are uncomfortable mixing code right into your data, you might want to "bring your own" registry. That is, load your `grid.properties.calculators` registry first, separately from your data. The registry is simply a hash, where each key is the calculator name and each value is a serialized anonymous function. `loadState` will instantiate the functions for you as it encounters them. Your `column.property.calculator` properties simply reference the calculators by name (registry key).
 
+```javascript
+// example needed here
+```
+
 Alternatively, you can load each `column.property.calculator` as a serialized function, (even when multiple columns use identical function code). `loadState` will build the registry for you, again instantiating the functions as it inserts them. `loadState` will then replace the `calculator` values with references to these newly registered function. This results in a single copy of each unique function.
 
-A nice compromise is to include `calculators` in your root state object, keeping all the code in that one object, referencing the calculators by name in the column properties objects (just as you would have had loaded the registry separately). This has the advantage of persisting the calculators with the rest of the state (one GET), without messily mixing code into columns' `calculator` properties themselves.
+```javascript
+// example needed here
+```
 
-If you choose to mix code in `calculator` properties, be advised that although anonymous functions are supported (for legacy reasons), they use the serialized form of the function as the registry key, and for that reason are not recommended. Using named functions here is preferred because it will produce clearer/cleaner/shorter output from `saveState`.
+A nice compromise is to include `calculators` in your root state object, keeping all the code in that one object, referencing the calculators by name in the column properties objects (just as you would have, had you loaded the registry separately). This has the advantage of persisting the calculators with the rest of the state (one GET instead of separate gets for state and calculators), without messily mixing code into columns' `calculator` properties themselves.
 
-> **Advisory:** Individual grid cells can also be calculators rather than primitive values. These will override column calculators, when present. See the [_Cell Values_](https://github.com/openfin/fin-hypergrid/wiki/Cell-Values) wiki for more information.
+```javascript
+// example needed here
+```
+
+If you choose to mix code in `calculator` properties, be advised that although anonymous functions are supported (for legacy reasons), they use the serialized form of the function as the registry key, and for that reason are not recommended; named functions here is preferred because it will produce clearer/cleaner/shorter output from `saveState`.
+
+> **Advisory:** Individual grid cells can also be calculator functions rather than primitive values. These will override column calculators, when present. See the [_Cell Values_](https://github.com/openfin/fin-hypergrid/wiki/Cell-Values) wiki for more information.
+
+#### `columns`
+
+```javascript
+var state = {
+    ...
+    columns: {
+        memberHeight: {
+            halign: 'right',
+            format: 'foot'
+        },
+        memberWeight: {
+            halign: 'right',
+            strikeThrough: true,
+            format: 'stone'
+        },
+        memberBMI: {
+            halign: 'right',
+            calculator: 'bmiuk'
+        }
+    },
+    ...
+};
+
+```
 
 #### `cells`
 
