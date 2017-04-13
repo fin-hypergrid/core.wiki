@@ -17,7 +17,7 @@ Although the full set of grid properties are visible in `grid.properties` due to
 * **The properties owned by the descendant `properties` layers**
 The descendant objects of `grid.properties` (discussed in the _Grid Properties_ wiki), belong to objects instantiated and referenced directly or indirectly by `grid`, such as the column `properties` objects (`grid.behavior.getColumns().map(column => column.properties)`).
 
-`grid.saveState()` returns a serialized version of such a state object can serve as a JSON datagram, useful for _persisting state_ on a remote server, and consumable by `grid.loadState()`.
+`grid.saveState()` returns a serialized version of such a state object can serve as a JSON datagram, useful for _persisting state_ on a remote server, and consumable by `grid.loadState()`. It is up to the application developer to actually send (PUT) the resulting JSON to the data store.
 
 ### Where do I find the grid state object?
 
@@ -136,6 +136,8 @@ If you choose to mix code in `calculator` properties, be advised that although a
 
 #### `columns`
 
+This example describes properties for the three columns with names `memberHeight`, `memberWeight`, and `memberBMI`.
+
 ```javascript
 var state = {
     ...
@@ -160,6 +162,8 @@ var state = {
 ```
 
 #### `cells`
+
+This example describes properties on the cell on the 17th row (`16`) in the `height` column.
 
 ```javascript
 var state = {
@@ -186,13 +190,17 @@ var state = {
 
 #### `rows`
 
+This example sets the 1st row (`0`) of the `header` subgrid to have a height of 40 pixels.
+
+_Note:_ `height` is the only row property currently implemented.
+
 ```javascript
 var state = {
     ...
     rows: {
         header: {
             0: {
-                height: 40 //height is the only implemented row property
+                height: 40
             },
             ... // additional rows in the data subgrid would go here
         },
@@ -204,27 +212,68 @@ var state = {
 
 #### `calculators`
 
+This example defines a single calculator called `Add10` which simply adds `10` to the underlying column value.
+
+_Note:_ If you don't supply a `calculators` registry, one will be built for you from function strings given directly in column `calculator` properties. (See next section.)
+
 ```javascript
 var state = {
     ...
+    calculators: {
+        Add10: 'function(dataRow, columnName) { return dataRow[columnName] + 10; }'
+    },
     ...
 };
 ```
 
 #### `calculator`
 
+The following example references the function defined in the `calculators` registry defined in the previous section.
+
 ```javascript
 var state = {
     ...
+    columns: {
+        vehicles: {
+            halign: 'right',
+            format: 'number',
+            calculator: 'Add10',
+            color: 'green'
+        }
+    }
     ...
 };
 ```
+
+If no `calculators` property had been defined (or if it lacked this calculator), the following would:
+1. create the registry if necessary
+2. insert the function into the registry
+3. reference the function in `column.calculator`
+4. reference the function name in `column.properties.calculator` (which can be subsequently set to another function name)
+
+```javascript
+var state = {
+    ...
+    columns: {
+        vehicles: {
+            halign: 'right',
+            format: 'number',
+            calculator: 'function Add10(dataRow, columnName) { return dataRow[columnName] + 10; }',
+            color: 'green'
+        }
+    }
+    ...
+};
+```
+
+The name in the function string above, `Add10`, is utilized as the registry key. Without naming it, the entire )(anonymous) function string would have to serve as the key. (Not recommeneded!)
 
 #### `subgrids`
 
 ```javascript
 var state = {
     ...
+    // example needed here
     ...
 };
 ```
@@ -234,11 +283,13 @@ var state = {
 ```javascript
 var state = {
     ...
+    // example needed here
     ...
 };
 ```
 
 ### Resources
+
 Hypergrid resources can be "required" if you are using [commonJS](https://en.wikipedia.org/wiki/CommonJS)-like _modules_ with something like [Browserify](https://github.com/substack/node-browserify); or referenced from the global `fin` variable if you are including the the build file via `<script src="fin-hypergrid.js"></script>` or `<script src="fin-hypergrid.min.js"></script>`.
 
 ```javascript
