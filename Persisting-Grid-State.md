@@ -1,5 +1,3 @@
-**\[This wiki page is under construction.\]**
-
 This wiki discusses what is meant by _grid state_ and how to "persist" (load and save) it.
 
 ### What is grid state?
