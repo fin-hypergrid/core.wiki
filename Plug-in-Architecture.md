@@ -1,18 +1,19 @@
 ### Definition
 
-Plug-ins (or "add-ons") are basically mix-ins; there is no real plug-in "architecture" at this time other than the installation methodology described here.
+Plug-ins (or "add-ons") are basically APIs. Once a plug-in is installed, it can be referenced as `myGrid.plugins.myPlugin`.
+
+During plugin installation, the plugin can perform setup chores, which may or may not include mixing code into the `Hypergrid` instance or its prototype, and/or the instances or prototypes of its daughter objects.
 
 ### Where found
 
-Plug-ins currently live in the `add-ons` folder and are not part of Hypergrid "core," _i.e.,_ not part of the [browserfied build](http://openfin.github.io/fin-hypergrid/build/hypergrid.js) on the CDN.
+A given plug-in, like Hypergrid itself, can be either or both of the following:
 
-### Single `.js` file _vs._ npm module
+* An external module, `require`-able by your application at build time<br>&nbsp; &nbsp; _or_
+* An external Javascript file, downloaded by the client at run-time with a `<script>` tag, and available to your application through a global variable.
 
-Plug-ins, like Hypergrid itself, are reduced by a build process (using [Browserify](http://browserify.org/)) to a single `.js` file and output to the [build folder](http://openfin.github.io/fin-hypergrid/build) as both [dev](http://openfin.github.io/fin-hypergrid/build/hypergrid.js) and [min](http://openfin.github.io/fin-hypergrid/build/hypergrid.min.js) (minified; no source map) versions. From there they can be referenced in a `<script>` tag's `src` attribute.
-
-However, also like Hypergrid, they are also [npm modules](https://docs.npmjs.com/getting-started/what-is-npm) which you, as the application developer, can "require" into your own browserified build. (None of them have been published yet, however, and we have not decided which ones we will publish and which we will simply leave as sample code. Until such time as they are published, you can use them as local npm modules.)
-
-The npm module approach has several advantages, starting with the fact that your code will be reduced to a single file, requiring a single `<script>` tag (as opposed to separate `<script>` tags for all your files and plug-ins). (By long-standing convention, web pages read script files sequentially by default. This can obviously impact the page's load time. Even when marked as asynchronous, browsers typically can only read up to four files at a time.)
+We recommend the first method. Building plug-ins into your application build has the the following advantages:
+* When your application and its plug-ins are Browserified together, they share commonly `require`'d modules.
+* A single downloadable file requires only one `<script>` tag. (By long-standing convention, web pages read script files sequentially by default, which impacts the page's load time. Even when marked as asynchronous, browsers typically can only read up to four files at a time.)
 
 ### Types of plug-ins
 
@@ -20,12 +21,12 @@ There are two basic types of plug-ins:
 
 * _simple API_ plug-ins
   * These are plain objects
-  * May have a `preinstall` method
-  * May have an `install` method
+  * May have a `preinstall` method, called before grid initialization
+  * May have an `install` method, called after grid initialization
   * Must have one of the above; may have both.
 * _object API_ plug-ins
   * These are functions which are treated as object constructors.
-  * May have a `preinstall` method.
+  * May also have a `preinstall` method.
   * (If it happens to have an `install` method, it is ignored for installation purposes.)
 
 ### Installation
@@ -41,7 +42,7 @@ Each plug-in is installed as follows:
    * Call `install` method (simple API plug-in)
    * Call constructor with `new` keyword (object API plug-in).
    * First arg: `myGrid` (a grid instance; see examples)
-   * Additional args: Same args as in first call
+   * Additional args: Custom args per plug-in requirements
    * A reference to the instance plug-in, if it has a name, is held in the `myGrid.plugins` dictionary.
 
 A flexible plug-in can be written to decide at run-time whether to install shared or instance by implementing both `preinstall` and `install` methods. The decision logic might check an installation option to make the determination. See below for an example.
