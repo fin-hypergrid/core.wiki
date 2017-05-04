@@ -223,10 +223,10 @@ var myComplexPlugin = {
         grid.mixIn({
             /* grid members go here */
         };
-        grid.mixIn.call(grid.behavior, {
+        grid.behavior.mixIn({
             /* behavior members go here */
         };
-        grid.mixIn.call(grid.behavior.dataModel, {
+        grid.behavior.dataModel.mixIn({
             /* dataModel members go here */
         };
     }
@@ -236,25 +236,27 @@ var myComplexPlugin = {
 #### Example D: Object API plug-in
 
 ```javascript
-function HyperPlugin(grid) {
+function MyPlugin(grid) {
     this.grid = grid;
 }
 
-HyperPlugin.prototype.name: 'HyperPlugin';
-HyperPlugin.prototype.prop: ...;
-HyperPlugin.prototype.minRowCount: function() { return this.grid.getRowCount(); };
+MyPlugin.prototype = {
+    constructor: MyPlugin.prototype.constructor,
+    name: 'MyPlugin',
+    prop: ...,
+    minRowCount: function() { return this.grid.getRowCount(); }
+};
 ```
 
-When the above plug-in is installed, HyuperPlugin is instantiated, and the new object is saved in `myGrid.plugins.hyperPlugin`. You can then call on the plug-in like this:
+When the above plug-in is installed, MyPlugin is instantiated, and the new object is saved in `myGrid.plugins.myPlugin`. You can then call on the plug-in like this:
 
 ```javascript
-myGrid.plugins.hyperPlugin.minRowCount()`
+myGrid.plugins.myPlugin.minRowCount();
 ```
 
-Note by the way how the first character of the name is always forced to lower case.
-
-Note that no mix-in was needed, although you could also mix-in code from the constructor if you wanted to:
-
+Notes:
+1. The first character of the name is always forced to lower case.
+2. In the above example, no mix-in was involved, although you could also mix-in code from the constructor if you wanted to:
 ```javascript
 function HyperPlugin(grid) {
     this.grid = grid;
