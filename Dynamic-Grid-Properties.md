@@ -8,7 +8,7 @@ While either method can be made to work, which method you choose to use depends 
 
 #### Property getters
 
-Getters have the advantage that they can be naturally limited to specific columns or cells by creating them at setup time on the appropriate properties objects. This means that the getter itself does not need to make this determination at run time.
+Getters have the advantage that they can be naturally limited to specific columns or cells by creating them at setup time on the appropriate properties objects. This means that the getter itself does not need to make this determination at run time (painting) as opposed to `getCell`.
 
 Here's an example that creates a checkerboard pattern using a `backgroundColor` property getter:
 ```javascript
