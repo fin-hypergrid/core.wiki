@@ -1,4 +1,4 @@
-**_[THIS PAGE IS UNDER CONSTRUCTION. Expected release date for final draft is EOD 5/8/17.]_**
+## _[THIS PAGE IS UNDER CONSTRUCTION. Expected release date is EOD 5/9/17.]_
 
 This wiki discusses apply a _grid theme_ (or _skin_) to a Hypergrid.
 
@@ -12,96 +12,150 @@ Themes may contain only grid-level properties. Although individual columns and c
 
 ### Applying themes
 
-The grid method `applyTheme` is called to apply a theme to an existing grid at any time:
+Use the `applyTheme` grid method to apply a theme to a grid at any time:
 
 ```javascript
 var grid = new Hypergrid;
 ...
 var myTheme = { ... };
-grid.applyTheme(myTheme); // apply a theme literal
+grid.applyTheme(myTheme);
 ```
 
-Themes can also be specified in a grid state object (see [_Persisting Grid State_](Persisting-Grid-State)), loaded along with the rest of the grid state at grid instantiation:
+The grid property `grid.properties.theme` setter does the same thing:
 
 ```javascript
-var state = { ..., theme: myTheme, ... }; // as literal
-var grid = new Hypergrid({ state: state }); // at grid instantiation
-grid.loadState(state); // or later, after instantiation
+grid.properties.theme = myTheme;
 ```
 
-### Registering themes
-
-As of **Hypergrid v1.4.3**, themes can also be registered and thereafter referred to by name. For example, to register your theme under the name "darkness":
+This grid property is provided so that a theme can be specified in a grid state object (see [_Persisting Grid State_](Persisting-Grid-State)), loaded along with the rest of the grid state properties:
 
 ```javascript
-Hypergrid.registerTheme('darkness', myTheme);
-grid.applyTheme('darkness'); // apply a registered theme by name
+var state = { ..., theme: myTheme, ... };
+var grid = new Hypergrid({ state: state }); // either at grid instantiation...
+grid.loadState(state); // ...or later, after instantiation
 ```
 
-Registering a theme multiple times under different names creates synonyms:
+### Theme registry
+
+As of **Hypergrid v2.0.0**, themes can also be registered and thereafter referred to by name.
+
+There is a single global theme registry accessible by all grid instances in `Hypergrid.themes`, a simple hash of themes by name. This object is typically accessed via:
+* The `grid.registerTheme` method
+* The string overload of the `grid.applyTheme` method (and the `grid.properties.theme` setter)
+
+#### Registering a theme
+
+To register your theme under the name "darkness" (for example) for subsequent reference by all grid instances:
+
+```javascript
+Hypergrid.registerTheme('darkness', myTheme); // register a theme
+// or:
+grid.properties.theme = 'darkness'; // apply a registered theme by name
+```
+
+The `applyTheme` grid method has a string overload that takes a registered theme name:
+
+As pointed out above, this serves the purpose of allowing a theme to be specified _by name_ in grid state object:
+
+```javascript
+var state = { ..., theme: 'darkness', ... };
+```
+
+(Of course, any reference to a theme by name requires it have been previously registered.)
+
+#### Embedded names
+
+Themes can be named or anonymous. To name a theme, simply define its `themeName` (string) property.
+
+Embedding a name in a theme definition makes the theme easily identifiable later on:
+
+```javascript
+console.log('Current theme is', grid.properties.themeName);
+```
+
+Notes regarding referencing `themeName`:
+1. The above will return `undefined` when the theme was anonymous or there is no applied theme (neither instance theme nor global theme).
+2. When the above does return a name, it will always be the original theme, even if the theme was set using an alias.
+
+Themes with embedded names can be registered without specifying a name in the `registerTheme()` call:
+
+```javascript
+var myTheme = { themeName: 'darkness', ... };
+Hypergrid.registerTheme(myTheme); // register using embedded name
+// or:
+grid.properties.theme = 'darkness';
+```
+
+To successfully register a theme it must either have an embedded name _or_ be named upon registration. If your theme has both an embedded name _and_ a name specified to `registerTheme`, the name in the call will override the embedded name:
+
+```javascript
+var myTheme = { themeName: 'darkness', ... };
+Hypergrid.registerTheme('dark-knight', myTheme);
+// or:
+grid.properties.theme = 'dark-knight';
+```
+
+#### Theme aliases
+
+Registering a theme multiple times under different names creates aliases (synonyms):
 
 ```javascript
 Hypergrid.registerTheme('darkness', myTheme);
 Hypergrid.registerTheme('nighttime', myTheme);
 ```
 
-Embedding a name in the theme definition makes it easily identifiable later:
-
-```javascript
-console.log('Current theme is', grid.properties.themeName);
-```
-
-Themes with embedded names can be registered without specifiying a name in the `registerTheme()` call:
-
-```javascript
-var myTheme = { themeName: 'darkness', ... };
-Hypergrid.registerTheme(myTheme); // register using embedded name
-grid.applyTheme('darkness');
-```
-
-To successfully register a theme it must have a name, one way or another.
-
-If your theme has an embedded name _and_ you specify a name to `registerTheme`, the name in the call will override the embedded name:
-
-```javascript
-var myTheme = { themeName: 'darkness', ... };
-Hypergrid.registerTheme('dark-knight', myTheme);
-grid.applyTheme('dark-knight');
-```
+If the theme being registered doesn't already have an embedded name, the name given in the `registerTheme` call is embedded.
 
 ### Global themes
 
-Hypergrid supports a global theme, _applied to all grid instances._
+Hypergrid supports a global theme that affects all grid instances. The global theme is simply the settings of the various style properties in the `defaults` layer.
 
-The global theme is simply the settings of the various style properties in the `defaults` layer. To apply a theme globally, simply call `applyTheme` on the prototype:
+Note that even with a global theme applied, when a grid instance has its own them, that local theme will override the global theme. (To revert a grid instance to the global theme, [remove](#removing-a-theme) its local theme.
+
+#### Applying a global theme
+
+To apply a global theme:
 
 ```javascript
-Hypergrid.prototype.applyTheme(myTheme);
+Hypergrid.applyTheme(myTheme); // apply a theme object
+Hypergrid.applyTheme('darkness'); // apply a registered theme by name
+// or:
+Hypergrid.theme = myTheme;
+Hypergrid.theme = 'darkness';
 ```
 
-Note that a grid instance's own theme (if one has been applied) overrides the global theme. To revert a grid to the global theme, remove its local theme (see next section).
+To determine the most recently applied scheme:
+
+```javascript
+console.log('Global theme is', Hypergrid.theme.themeName);
+```
+
 
 ### Removing a theme
 
-To remove a grid theme, call `applyTheme` with no parameters (or with an empty object):
+To remove a grid theme, call `applyTheme` with no parameters (or with an empty object), or set `grid.properties.theme` likewise:
 
 ```javascript
-grid.applyTheme();
+grid.applyTheme(null); // or undefined or {}
+// or:
+grid.properties.theme = null;
 ```
 
-This will reveal the underlying default styles (or global theme, if one has been applied).
+This will reveal the underlying default styles (which may have been altered by applying a global theme).
 
 To remove the global theme and restore the defaults Hypergrid ships with:
 
 ```javascript
-Hypergrid.prototype.applyTheme();
+grid.applyTheme(null); // or undefined or {}
+// or:
+Hypergrid.theme = null;
 ```
 
-This applies the theme (`Hypergrid.themes.default`) to the defaults layer, thereby restoring it to its original state.
+Under the covers, this just applies the `default` theme (`Hypergrid.themes.default` or `'default'`) to the defaults layer, thereby restoring it to its original state.
 
 ### What's in a theme (creating a custom theme)
 
-This section discusses the properties that comprise a theme. Themes can be hand-crafted using the information in this section. Alternatively, you can use the [themer](openfin.github.io/fin-hypergrid-themer) app, a [WYSIWYG](http://whatis.techtarget.com/definition/WYSIWYG-what-you-see-is-what-you-get) Hypergrid theme editor (to be released concurrent with Hypergrid v1.4.3, or very soon thereafter).
+This section discusses the properties that comprise a theme. Themes can be hand-crafted using the information in this section. Alternatively, you can use [themer](openfin.github.io/fin-hypergrid-themes), a [WYSIWYG](http://whatis.techtarget.com/definition/WYSIWYG-what-you-see-is-what-you-get) Hypergrid theme editor (to be released concurrent with Hypergrid v2.0.0, or very soon thereafter).
 
 Properties typically included in a theme are those that affect the look of the grid:
 
