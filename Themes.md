@@ -122,7 +122,7 @@ If the theme being registered doesn't already have an embedded name, the name gi
 
 #### Theme library
 
-We plan to create a small library of themes in {@link https://openfin.github.com/fin-hypergrid-themes/themes}. When available, these themes can be pulled in with the following one-liner:
+We plan to create a small library of themes. When available, these themes will be able to be pulled in with the following one-liner:
 ```javascript
 Object.assign(Hypergrid.themes, require('fin-hypergrid-themes/themes'));
 ```
