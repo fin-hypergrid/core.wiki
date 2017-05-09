@@ -1,6 +1,6 @@
 ## _THIS PAGE NEEDS TO BE EXPANDED:<br>&bull; The last section creating a custom theme) requires expansion._
 
-This wiki discusses apply a _grid theme_ (or _skin_) to a Hypergrid.
+This wiki discusses applying a _grid theme_ (or _skin_) to a Hypergrid; removing a theme; and registering and persisting themes.
 
 > **Advisory:** A good understanding of the Hypergrid properties hierarchy helps in understanding how themes work. The reader is urged to give the [_Grid Properties_](Grid-Properties) wiki a thorough read before proceeding!
 
@@ -119,6 +119,13 @@ Hypergrid.registerTheme('nighttime', myTheme);
 ```
 
 If the theme being registered doesn't already have an embedded name, the name given in the `registerTheme` call is embedded.
+
+#### Theme library
+
+We plan to create a small library of themes in {@link https://openfin.github.com/fin-hypergrid-themes/themes}. When available, these themes can be pulled in with the following one-liner:
+```javascript
+Object.assign(Hypergrid.themes, require('fin-hypergrid-themes/themes'));
+```
 
 ### Global themes
 
