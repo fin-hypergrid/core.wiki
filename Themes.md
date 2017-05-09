@@ -1,4 +1,4 @@
-## _[THIS PAGE IS UNDER CONSTRUCTION. Expected release date is EOD 5/9/17.]_
+## _THIS PAGE NEEDS TO BE EXPANDED:<br>&bull; The last section creating a custom theme) requires expansion._
 
 This wiki discusses apply a _grid theme_ (or _skin_) to a Hypergrid.
 
@@ -39,9 +39,13 @@ grid.loadState(state); // ...or later, after instantiation
 
 As of **Hypergrid v2.0.0**, themes can also be registered and thereafter referred to by name.
 
-There is a single global theme registry accessible by all grid instances in `Hypergrid.themes`, a simple hash of themes by name. This object is typically accessed via:
-* The `grid.registerTheme` method
-* The string overload of the `grid.applyTheme` method (and the `grid.properties.theme` setter)
+There is a single global theme registry in `Hypergrid.themes`, a simple hash of themes by name. This is a shared property, accessible by all grid instances. This object is typically accessed indirectly via:
+* **To register a theme:**
+The `Hypergrid.registerTheme` method.
+* **To set a grid instance's theme:**
+The string overload of the `grid.applyTheme` method and the `grid.properties.theme` setter.
+* **To set a global theme for all grid instances:**
+The string overload of the `Hypergrid.applyTheme` method and the `Hypergrid.theme` setter.
 
 #### Registering a theme
 
@@ -70,12 +74,22 @@ Themes can be named or anonymous. To name a theme, simply define its `themeName`
 Embedding a name in a theme definition makes the theme easily identifiable later on:
 
 ```javascript
-console.log('Current theme is', grid.properties.themeName);
+console.log('Current theme is', grid.theme.themeName);
 ```
 
-Notes regarding referencing `themeName`:
-1. The above will return `undefined` when the theme was anonymous or there is no applied theme (neither instance theme nor global theme).
-2. When the above does return a name, it will always be the original theme, even if the theme was set using an alias.
+The value returned by `grid.theme.themeName` will be one of:
+1. The name of the grid instance's applied theme (the original name, never an alias);
+2. `undefined` when the grid instance's applied theme was anonymous; or
+3. the global theme name when the grid's theme is undefined (_i.e., when the grid instance has no theme applied to it, or a previously applied theme has been removed). This will be `'default'` when no global theme has been applied or the global theme has been removed.
+
+Note that `grid.properties.theme` will generally also return the theme name, although it differs subtly from `grid.theme.themeName` in that it will never return `'default'`; and under certain circumstances it will return the theme object itself. The reason for this is that this property is engineered for persisting state. Specifically, it returns:
+1. The registered theme name
+2. `undefined` when theme is undefined (which is excluded entirely by JSON.stringify); or
+3. the theme object otherwise.
+
+It is the application developer's responsibility to make sure the required themes are registered when the state is reloaded later.
+
+The two properties will 
 
 Themes with embedded names can be registered without specifying a name in the `registerTheme()` call:
 
@@ -124,12 +138,13 @@ Hypergrid.theme = myTheme;
 Hypergrid.theme = 'darkness';
 ```
 
-To determine the most recently applied scheme:
+To determine the most recently applied global theme:
 
 ```javascript
 console.log('Global theme is', Hypergrid.theme.themeName);
 ```
 
+If no global theme has been applied, the above will return `'default'`.
 
 ### Removing a theme
 
@@ -161,7 +176,6 @@ Properties typically included in a theme are those that affect the look of the g
 
 * `color`
 * `backgroundColor`
-* 
 * `halign`
 
 Because the theme properties layer sits on top of the defaults layer, individual theme properties supersede default properties of the same name. Because defaults can be altered by an application (such as by applying a global theme), when designing a theme, do not depend on any default values and include _all_ of style properties listed above (even if doing so seems redundant). To reinforce this best practice, the themer app displays undesireable colors (various shades of magenta) for all color properties until you specify overrides.
