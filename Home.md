@@ -1,4 +1,4 @@
-#Welcome to the fin-hypergrid wiki!
+# Welcome to the fin-hypergrid wiki!
 
 ## Your First HyperGrid
  Awesome! So your ready to make your first Hypergrid.
