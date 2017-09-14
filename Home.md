@@ -1,46 +1,51 @@
-# Welcome to the fin-hypergrid wiki!
+# Hypergrid
 
-## Your First HyperGrid
- Awesome! So your ready to make your first Hypergrid.
+Hypergrid is a [canvas](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API) grid rendering engine built with focus on performance.
 
-## Simplest possible example
- The following examples demonstrate setting up a Hypergrid that you can embed. Keep in mind that you can have
- multiple grids on a page.
- 
-### Initialize the Grid and Binding data
- Initializing the grid is as simple as providing the CSS selector for HTML element to contain the grid.
- Binding data is as simple as providing a congruent array of objects.
- 
-The full list of options that can be passed to the constructor can be found [here](http://openfin.github.io/fin-hypergrid/doc/Hypergrid.html)
+## Creating Your Grid
 
-```html
- <!doctype html>
- <html>
- <head>
-     <meta http-equiv="Content-Type" content="text/html;charset=utf-8" >
- </head>
- <body>
-     <div id="fin-grid"></div>
- 
-     <script src="https://openfin.github.io/fin-hypergrid/build/fin-hypergrid.js"></script>
-     <script>
-         var grid = new fin.Hypergrid('#fin-grid', {
-             data: [
-                 { 'symbol':'APPL', 'name':'Apple Inc.', 'prevclose':'93.13' },
-                 { 'symbol':'MSFT', 'name':'Microsoft Corporation', 'prevclose':'51.91' },
-                 { 'symbol':'TSLA', 'name':'Tesla Motors Inc.', 'prevclose':'196.40' },
-                 { 'symbol':'IBM', 'name':'International Business Machines Corp', 'prevclose':'155.35' }
-             ]
-         });
-         
-     </script>
- </body>
- </html>
+Builds of the latest version of Hypergrid are available on the Github CDN [here](https://fin-hypergrid.github.io/) or on [NPM](https://www.npmjs.com/package/fin-hypergrid) as a node module for bundling.
+
+### NPM Package
+
+```bash
+npm install fin-hypergrid
 ```
 
-It will look like this
+```javascript
+const Hypergrid = require('fin-hypergrid');
 
-<img src="https://github.com/openfin/fin-hypergrid/blob/master/images/README/simple.png?raw=true">
+const myGrid = new Hypergrid(container, options);
+```
 
-Click [here](http://openfin.github.io/fin-hypergrid/example.html) to see the live demo.
-and That's it!
+### Script Tag
+
+```javascript
+// The script tag exposes the Hypergrid constructor as fin.Hypergrid
+const myGrid = new fin.Hypergrid(container, options);
+```
+
+### Parameters
+#### container (optional)
+Takes a dom element ID  as a string (i.e. `#myGrid`) to mount Hypergrid in. If no parameter is sent in, Hypergrid will mount in  a div with id `hypergrid`.
+#### options (optional)
+An object. These are the options used to instantiate the grid, i.e. `data`. 
+
+### Data
+The `data` you pass in to the options or via the `.setData()` method is an array of congruent objects.
+
+```javascript
+const data = [
+    { name: 'Company 1', price: 300 },
+    { name: 'Company 2', price: 200 },
+    { name: 'Company 3', price: 150 },
+    { name: 'Company 4', price: 500 },
+    { name: 'Company 5', price: 999 }
+];
+```
+
+Column properties can then be defined in the grid's behavior.
+
+### What Happens
+
+The grid is then rendered with as defined in the default settings [here](https://github.com/fin-hypergrid/core/blob/master/src/defaults.js), unless overridden in the instantiation.
