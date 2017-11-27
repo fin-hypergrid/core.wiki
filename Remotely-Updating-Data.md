@@ -25,4 +25,4 @@
 </body>
 </html>
 ```
-Click [here](http://openfin.github.io/fin-hypergrid/demo/basic-AJAX.html) to see the live demo
+<!-- Click [here](http://fin-hypergrid.github.io/core/demo/basic-AJAX.html) to see the live demo -->

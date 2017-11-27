@@ -4,7 +4,7 @@ This wiki discusses what is meant by _grid state_ and how to "persist" (load and
 
 Collectively, all the `properties` objects discussed in the _Grid Properties_ wiki describe the state of the grid.
 
-> **Advisory:** The reader is urged to give the [_Grid Properties_](https://github.com/openfin/fin-hypergrid/wiki/Grid-Properties) wiki a thorough read before proceeding!
+> **Advisory:** The reader is urged to give the [_Grid Properties_](https://github.com/fin-hypergrid/core/wiki/Grid-Properties) wiki a thorough read before proceeding!
 
 ### What is a Hypergrid state object?
 
@@ -130,7 +130,7 @@ A nice compromise is to include `calculators` in your root state object, keeping
 
 If you choose to mix code in `calculator` properties, be advised that although anonymous functions are supported (for legacy reasons), they use the serialized form of the function as the registry key, and for that reason are not recommended; named functions here is preferred because it will produce clearer/cleaner/shorter output from `saveState`.
 
-> **Advisory:** Individual grid cells can also be calculator functions rather than primitive values. These will override column calculators, when present. See the [_Cell Values_](https://github.com/openfin/fin-hypergrid/wiki/Cell-Values) wiki for more information.
+> **Advisory:** Individual grid cells can also be calculator functions rather than primitive values. These will override column calculators, when present. See the [_Cell Values_](https://github.com/fin-hypergrid/core/wiki/Cell-Values) wiki for more information.
 
 #### `columns`
 

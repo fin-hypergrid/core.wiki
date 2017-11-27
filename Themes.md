@@ -175,9 +175,9 @@ Hypergrid.theme = null;
 
 Under the covers, this just applies the `default` theme (`Hypergrid.themes.default` or `'default'`) to the defaults layer, thereby restoring it to its original state.
 
-### What's in a theme (creating a custom theme)
+<!-- ### What's in a theme (creating a custom theme)
 
-This section discusses the properties that comprise a theme. Themes can be hand-crafted using the information in this section. Alternatively, you can use [themer](openfin.github.io/fin-hypergrid-themes), a [WYSIWYG](http://whatis.techtarget.com/definition/WYSIWYG-what-you-see-is-what-you-get) Hypergrid theme editor (to be released concurrent with Hypergrid v2.0.0, or very soon thereafter).
+This section discusses the properties that comprise a theme. Themes can be hand-crafted using the information in this section. Alternatively, you can use [themer](http://openfin.github.io/fin-hypergrid-themes), a [WYSIWYG](http://whatis.techtarget.com/definition/WYSIWYG-what-you-see-is-what-you-get) Hypergrid theme editor (to be released concurrent with Hypergrid v2.0.0, or very soon thereafter).
 
 Properties typically included in a theme are those that affect the look of the grid:
 
@@ -185,4 +185,4 @@ Properties typically included in a theme are those that affect the look of the g
 * `backgroundColor`
 * `halign`
 
-Because the theme properties layer sits on top of the defaults layer, individual theme properties supersede default properties of the same name. Because defaults can be altered by an application (such as by applying a global theme), when designing a theme, do not depend on any default values and include _all_ of style properties listed above (even if doing so seems redundant). To reinforce this best practice, the themer app displays undesireable colors (various shades of magenta) for all color properties until you specify overrides.
+Because the theme properties layer sits on top of the defaults layer, individual theme properties supersede default properties of the same name. Because defaults can be altered by an application (such as by applying a global theme), when designing a theme, do not depend on any default values and include _all_ of style properties listed above (even if doing so seems redundant). To reinforce this best practice, the themer app displays undesireable colors (various shades of magenta) for all color properties until you specify overrides. -->

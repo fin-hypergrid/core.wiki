@@ -38,7 +38,7 @@ which sets the color of only the cell on the 100th row in column 3 to red. Be ca
 
 #### Dynamic Grid Properties
 
-It is also possible to control grid properties programmatically. See [_Dynamic Grid Properties_](https://github.com/openfin/fin-hypergrid/wiki/Dynamic-Grid-Properties) for more information. 
+It is also possible to control grid properties programmatically. See [_Dynamic Grid Properties_](https://github.com/fin-hypergrid/core/wiki/Dynamic-Grid-Properties) for more information. 
 
 #### Accessing cell properties
 

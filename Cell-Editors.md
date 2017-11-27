@@ -159,13 +159,13 @@ See the full DataModel#getCellEditorAt API.
 
 The following cell editors are preregistered in `grid.cellEditors`. See each for its template and notes on browser limitations.
 
-* [Color](http://openfin.github.io/fin-hypergrid/doc/Color.html)
-* [Combobox](http://openfin.github.io/fin-hypergrid/doc/ComboBox.html)
-* [Date](http://openfin.github.io/fin-hypergrid/doc/Date.html)
-* [Number](http://openfin.github.io/fin-hypergrid/doc/Number.html)
-* [Slider](http://openfin.github.io/fin-hypergrid/doc/Slider.html)
-* [Spinner](http://openfin.github.io/fin-hypergrid/doc/Spinner.html)
-* [Textfield](http://openfin.github.io/fin-hypergrid/doc/Textfield.html)
+* [Color](http://fin-hypergrid.github.io/core/doc/Color.html)
+<!-- * [Combobox](http://fin-hypergrid.github.io/core/doc/ComboBox.html) -->
+* [Date](http://fin-hypergrid.github.io/core/doc/Date.html)
+* [Number](http://fin-hypergrid.github.io/core/doc/Number.html)
+* [Slider](http://fin-hypergrid.github.io/core/doc/Slider.html)
+* [Spinner](http://fin-hypergrid.github.io/core/doc/Spinner.html)
+* [Textfield](http://fin-hypergrid.github.io/core/doc/Textfield.html)
 
 ### Development
 

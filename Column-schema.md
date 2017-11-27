@@ -44,7 +44,7 @@ var getSchema = require('fin-hypergrid/src/lib/fields.js').getSchema;
 
 If using the `fin-hypergrid.js` build file:
 ```html
-<script src="openfin.github.io/fin-hypergrid/build/fin-hypergrid.js"></script>
+<script src="https://fin-hypergrid.github.io/core/2.0.2/build/fin-hypergrid.js"></script>
 ```
 ```javascript
 var getSchema = fin.Hypergrid.lib.fields.getSchema;
@@ -127,7 +127,7 @@ grid.setPipeline([
 
 If using the `hyper-filter.js` build file:
 ```html
-<script src="openfin.github.io/fin-hypergrid/build/add-ons/hyper-filter.js"></script>
+<script src="https://fin-hypergrid.github.io/core/1.3.0/build/add-ons/hyper-filter.js"></script>
 ```
 ```javascript
 var plugins = [
