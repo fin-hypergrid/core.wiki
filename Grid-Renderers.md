@@ -1,12 +1,12 @@
 Hypergrid's grid renderer loops through the visible cells and calls each one's cell renderer to paint the cell.
 
 This article covers:
-* [Stopping/starting grid rendering](#stopping-starting-grid-rendering)
-* [Scheduling grid rendering](#scheduling-grid-rendering)
-* [Built-in grid renderers](#built-in-grid-renderers)
-* [Rendering transparent or translucent cells and grids](#rendering-transparent-or-translucent-cells-and-grids)
-* [Setting the grid renderer](#setting-the-grid-renderer)
-* [Writing a grid renderer](#writing-a-grid-renderer)
+* [_Stopping/starting grid rendering_](#stopping-starting-grid-rendering)
+* [_Requesting grid rendering_](#requesting-grid-rendering)
+* [_Built-in grid renderers_](#built-in-grid-renderers)
+* [_Rendering transparent or translucent cells and grids_](#rendering-transparent-or-translucent-cells-and-grids)
+* [_Setting the grid renderer_](#setting-the-grid-renderer)
+* [_Writing a grid renderer_](#writing-a-grid-renderer)
 
 ## Stopping/starting grid rendering
 
@@ -17,13 +17,13 @@ var grid = new Hypergrid({ data: [...] });
 
 ### The paint loop
 
-Hypergrid's `Canvas` object's standard _paint loop_ automatically renders the grid on a regular periodic schedule. This periodic event is called the _interval._ Specifically, the interval used is [`window.requestAnimationFrame`](https://developer.mozilla.org/en-US/docs/Web/API/window/requestAnimationFrame)'s callback, which is keyed to the monitor's refresh rate.
+Hypergrid's `Canvas` object's standard _paint loop_ automatically renders all grid instances on a regular periodic schedule. This periodic event is called the _interval._ Specifically, the interval used is [`window.requestAnimationFrame`](https://developer.mozilla.org/en-US/docs/Web/API/window/requestAnimationFrame)'s callback, which is keyed to the monitor's refresh rate.
 
 The paint loop starts automatically upon grid instantiation.
 
-> Note: The grid is actually only rendered when necessary; see the next section [_Scheduling grid rendering_](#scheduling-grid-rendering).
+> Note: Each grid instance is actually only rendered when requested to do so; see the next section, [_Requesting grid rendering_](#requesting-grid-rendering).
 
-> Note: As JavaScript is single-threaded, the `requestAnimationFrame` callback will be blocked by code that runs too long. In this case, the re-render will not happen on schedule; `requestAnimationFrame` cancels the callback and the "frame is dropped." Rendering will resume when the thread is free. If you application has very lengthy operations _and_ you want to show partial updates to the grid while it is running, consider breaking into smaller pieces using [`setTimeout`](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/setTimeout). This will (1) give the callback scheduled by `requestAnimationFrame` a chance to run in-between; and (b) give the browser's event loop a chance to run (to service mouse clicks, _etc._).
+> Note: As JavaScript is single-threaded, the `requestAnimationFrame` callback will be blocked by code that runs too long. In this case, the re-render will not happen on schedule; `requestAnimationFrame` cancels the callback and the "frame is dropped." Rendering will resume when the thread is free. If your application has very lengthy operations _and_ you want to show partial updates to the grid while it is running, consider breaking into smaller pieces using [`setTimeout`](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/setTimeout). This will (1) give the callback scheduled by `requestAnimationFrame` a chance to run in-between; and (b) give the browser's event loop a chance to run (to service mouse clicks, _etc._).
 
 ### Stopping the standard paint loop
 To stop background rendering:
@@ -50,9 +50,9 @@ var myOwnLoop = setInterval(function() { grid.canvas.paintNow(); }, 0);
 ```
 The above loop renders as fast as possible ("blast" mode) (because second parameter is `0`). There is generally no benefit to rendering faster than the monitor's refresh rate, except to measure rendering speed by seeing how many renders can be completed per second.
 
-> Note: Never run more than one loop at a time! In particular, do not a custom paint loop without first stopping the standard paint loop.
+> Note: Never run more than one loop at a time! In particular, do not create a custom paint loop without first stopping the standard paint loop.
 
-## Scheduling grid rendering
+## Requesting grid rendering
 
 **It is very important to note** that the standard paint loop actually only performs a render when requested to do so.
 
@@ -72,22 +72,51 @@ grid.repaint();
 As noted above, the `repaint()` method _normally_ simply set's the `dirty` flag and no more.
 Actually, `repaint()` has two modes:
 
-* **Deferred mode:**
-This is the default mode. The `dirty` flag is set. The grid eventually re-renders (_i.e.,_ on the next interval) and the flag is reset. In this mode, no matter how many times `repaint()` is called, the grid will only be re-rendered once, on the interval callback.
-* **Immediate mode:**
-The grid is re-rendered immediately, _on every call_ to `repaint()`. This mode is useful for debugging, in order to see changes to grid while stepping through code. It should not be used otyherwise. The reason is that Hypergrid may make multiple calls to `repaint()` before giving up the thread. When this happens while repaint is in immediate mode, the grid will be re-rendered repeatedly, which is "not good." (It is pointless and will dominate the CPU.)
+* **Deferred mode:**  
+This is the default mode. The `dirty` flag is set.
+   * _Paint loop running:_  
+The grid eventually re-renders (_i.e.,_ on the next interval) and the flag is reset. No matter how many times `repaint()` is called, the grid will only be re-rendered once, on the interval callback. (As the paint loop is running by default, this is the normative case.)
+   * _Paint loop_ not _running:_  
+The grid is rendered immediately (as in immediate mode).
+* **Immediate mode:**  
+The grid is re-rendered immediately, _on every call_ to `repaint()`. This mode is useful for debugging, in order to see changes to grid while stepping through code. _However, It should not be used otherwise._ This is important; the reason is: While `repaint` is in immediate mode, if Hypergrid (or your application) makes multiple calls to `repaint()` before giving up the thread (as is often the case), the immediate grid renders will happen _repeatedly_ (for each call), which is "not good." (It is pointless and will dominate the CPU.)
 
 > Note: In immediate mode, since the `dirty` flag is never set, the paint loop never renders, essentially the same as if the loop had been stopped.
 
 ### Continuous repaint
 
-To tell the paint loop to render everytime _whether or not `repaint()` is ever called:
+To tell the paint loop to render every time, _regardless of whether or not `repaint()` is ever called:_
 ```js
-grid.properties.enableContinuousRepaint 
+grid.properties.enableContinuousRepaint = true;
 ```
-The `enableContinuousRepaint` grid property overrides the `dirty` flag by telling `Canvas` to ignore it.
+The `enableContinuousRepaint` property overrides the `dirty` flag by telling `Canvas` to ignore it.
 
+### Limiting the interval rate
 
+The `grid.properties.repaintIntervalRate` property limits the frequency of grid renders by dropping frames. Not sure why you would want to do this, but I suppose if you wanted to limit the amount of CPU time devoted to rendering....
+
+> This grid property was added early on at the request of an application developer. It is of dubious usefulness and subject to deprecation.
+
+The way it works is:
+* Values >= the `requestAnimationFrame` rate ("usually 60 times per second, but will generally match the display refresh rate in most web browsers as per W3C recommendation"), including the default value of `60` has no effect, have no effect.
+* For values < `requestAnimationFrame` rate, frames will be dropped.  
+For example:
+   * A value of `30` will drop every other frame.
+   * A value of `1` renders once per second.
+   * Values less than 0 will limit rendering to once every 1/value seconds. For example:
+      * A value of `0.5` will render once every 2 seconds.
+      * A value of `0.2` will render once every 5 seconds.
+* A value of `0` is a special case:
+   * The paint loop is essentially stopped; rendering is skipped entirely — unless `repaint()` is called, because...
+   * `repaint()` behaves as if it's in immediate mode (see above), so any call to repaint() will trigger a render.
+
+### Actual FPS
+
+This value, returned by `grid.canvas.getCurrentFPS()`, reflects the actual frame rate in frames (grid renders) per second averaged over the last 1.0 seconds.
+
+This value is only updated when in continuous repaint mode (`grid.properties.enableContinuousRepaint` truthy).
+
+Used in testing to check rendering performance. Useful for grid renderer and cell renderer development.
 
 ## Built-in grid renderers
 
@@ -100,7 +129,7 @@ Hypergrid is currently packaged with five grid renderers:
 `by-columns` | Renders all cells over _consolidated_ column backgrounds, if any.
 `by-rows` | Renders all cells over _consolidated_ row backgrounds, if any. Unsuitable as a clipping alternative.
 `by-columns-and-rows`<br>_(default)_ | Renders all cells over _consolidated_ row backgrounds, if any; otherwise over consolidated column backgrounds, if any.
-`by-columns-discrete` | Renders each column _discretely_ with its own background rect, and then its cells.
+`by-columns-discrete`<br>_(obsolete)_ | Renders each column _discretely_ with its own background rect, and then its cells.
 `by-cells` | This is the partial renderer, only rendering the cells that have changed since the last render. This only works for a static grid; when grid shape changes (including scrolling), it resets and defers to `by-columns-and-rows` for a full grid render.
 
 Choosing a renderer is all about performance. The various renderers reflect different strategies for efficiently rendering the grid using the `<canvas>` element's API, in particular the way cell backgrounds are painted.
