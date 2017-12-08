@@ -103,12 +103,12 @@ The way it works is:
 For example:
    * A value of `30` will drop every other frame.
    * A value of `1` renders once per second.
-   * Values less than 0 will limit rendering to once every 1/value seconds. For example:
+   * Values less than 0 will limit rendering to once every **1 / _value_** seconds. For example:
       * A value of `0.5` will render once every 2 seconds.
       * A value of `0.2` will render once every 5 seconds.
 * A value of `0` is a special case:
    * The paint loop is essentially stopped; rendering is skipped entirely — unless `repaint()` is called, because...
-   * `repaint()` behaves as if it's in immediate mode (see above), so any call to repaint() will trigger a render.
+   * `repaint()` behaves as if it's in immediate mode (see above), so any call to `repaint()` will trigger an _immediate_ render.
 
 ### Actual FPS
 
