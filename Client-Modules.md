@@ -162,8 +162,8 @@ As of version Hypergrid 3 you can "bring your own" data source using the new `Da
 _`index.html` (excerpt):_
 ```html
 <script src='https://fin-hypergrid.github.io/core/3.0.0/build/fin-hypergrid.min.js'></script>
-<script src='https://fin-hypergrid.github.io/datasaur-base/2.0.0/build/datasaur-base.js'></script>
-<script src='https://fin-hypergrid.github.io/datasaur-local/1.0.0/build/datasaur-local.js'></script>
+<script src='https://fin-hypergrid.github.io/datasaur-base/3.0.0/build/datasaur-base.js'></script>
+<script src='https://fin-hypergrid.github.io/datasaur-local/3.0.0/build/datasaur-local.js'></script>
 <script src='my-app.js'></script>
 <script>
 window.onload = function() {
@@ -220,7 +220,6 @@ var module = require('module');
 Replace _module_ with any of the following:
 * [`extend-me`](https://npmjs.org/package/extend-me) — Hypergrid augments `require('extend-me').Base` with several convenience members. (See _______ for more information.)
 * [`fin-hypergrid-field-tools`](https://npmjs.org/package/fin-hypergrid-field-tools)
-* [`pubsubstar`](https://npmjs.org/package/pubsubstar)
 * [`rectangular`](https://npmjs.org/package/rectangular)
 * [`datasaur-base`](https://npmjs.org/package/datasaur-base)
 * [`datasaur-local`](https://npmjs.org/package/datasaur-local)
