@@ -136,7 +136,7 @@ window.onload = function() {
 ```
 
 _`B.js` (excerpt):_
-```html
+```js
 var A = require('A');
 ```
 
@@ -174,7 +174,7 @@ window.onload = function() {
 ```
 
 _`my-app.js` (excerpt):_
-```html
+```js
 var Hypergrid = require('fin-hypergrid');
 function App() {
     this.grid = new Hypergrid({ DataSource: [require('datasaur-local')] });
