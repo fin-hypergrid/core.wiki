@@ -127,10 +127,12 @@ _`index.html` (excerpt):_
 <script src='A.js'></script>
 <script src='B.js'></script>
 <script src='my-app.js'></script>
+<script>
 window.onload = function() {
    var app = Hypergrid.require('my-app');
    var grid = app.grid;
 }
+</script>
 ```
 
 _`B.js` (excerpt):_
@@ -149,7 +151,6 @@ var app = new App();
 app.grid.addEventListener(...);
 ...
 module.exports = app;
-</script>
 ```
 
 #### B. Loading a data source
@@ -164,10 +165,12 @@ _`index.html` (excerpt):_
 <script src='https://fin-hypergrid.github.io/datasaur-base/2.0.0/build/datasaur-base.js'></script>
 <script src='https://fin-hypergrid.github.io/datasaur-local/1.0.0/build/datasaur-local.js'></script>
 <script src='my-app.js'></script>
+<script>
 window.onload = function() {
    var app = Hypergrid.require('my-app');
    var grid = app.grid;
 }
+</script>
 ```
 
 _`my-app.js` (excerpt):_
