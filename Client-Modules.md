@@ -109,8 +109,6 @@ node wrap *.js
 #### Wrapping with `gulp`
 If you are into gulp, [`fin-hypergrid-client-module-maker`](https://npmjs.org/package/fin-hypergrid-client-module-maker) defines a `build` task that uses [`fin-hypergrid-client-module-wrapper`](https://github.com/fin-hypergrid/client-module-wrapper) (which supplies the above strings) to wrap your source file using the name defined in `package.json`. It also defines `lint`, `test`, and `doc` tasks for your convenience.
 
-> **Note:** `fin-hypergrid-client-module-maker` requires **Node v6.4.0** or higher (due to use of a destructuring assignment and a spread operator in a function call).
-
 ### Examples
 
 #### A. Loading a plug-in
