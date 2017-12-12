@@ -177,6 +177,10 @@ To change a particular grid instance's renderer (at any time):
 ```js
 grid.renderer.setGridRenderer('by-cells');
 ```
+The following calls the above:
+```js
+```
+(This is intended to allow setting grid renderer when [loading a properties object](Loading-and-Saving-State).)
 
 ## Writing a grid renderer
 
