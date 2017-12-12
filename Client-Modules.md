@@ -92,16 +92,18 @@ var buildDir = 'build/';
 
 if (!fs.existsSync(buildDir)) fs.mkdirSync(buildDir);
 
-process.argv.slice(2).forEach(function(filename) {
-    var wrapper = new Wrapper(filename);
+process.argv.slice(2).forEach(function(filenameWithOptionalVersion) {
+    var matches = filenameWithOptionalVersion.match(/^((.*)\.js)(@(.*))?$/),
+        filename = matches[1], modname = matches[2], version = matches[4] || '';
+    var wrapper = new Wrapper({ name: modname, version: version });
     fs.writeFileSync(buildDir + filename, wrapper.wrap(fs.readFileSync(filename)));
 });
 ```
 The above is invoked as follows:
 ```bash
-node wrap A.js B.js
+node wrap A.js@1.5.0 B.js@2.1.0
 # or:
-node wrap *.js
+node wrap *.js # but no version information
 ```
 
 > **Caveat:** As you can see, we have moved away from bare naked development with Notepad.exe, and at this point we would again recommend using `npm` and a module bundler instead if at all possible!
