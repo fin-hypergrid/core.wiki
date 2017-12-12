@@ -24,13 +24,13 @@ For applications that load modules separately, the [Hypergrid CDN](https://fin-h
 #### Loading the Hypergrid build file
 The Hypergrid build file is a module that defines the `Hypergrid` constructor/namespace, including the [Hypergrid Module Loader](#the-hypergrid-module-loader).
 
-> Notably, the Hypergrid build file is not itself a Hypergrid Client Module. Rather, it includes the code that defines client modules and how they load other modules; it is required before attempting to load client modules.
+> **Note:** The Hypergrid build file is not itself a Hypergrid Client Module. Rather, it includes the code that defines client modules and how they load other modules; it is required before attempting to load client modules.
 
 A sample `<script>` tag to load Hypergrid, as shown in the CDN index, looks like this:
 ```html
 <script src='https://fin-hypergrid.github.io/core/3.0.0/build/fin-hypergrid.min.js'></script>
 ```
-> Note: A fully qualified version number is always required to load any build file from the CDN.
+> **Note:** A fully qualified version number is always required to load any build file from the CDN.
 
 Once an application page loads the `fin-hypergrid.js` (or `fin-hypergrid.min.js`) module, its scripts have access to the `Hypergrid` constructor/namespace object via the global property `window.fin.Hypergrid`.
 
@@ -104,22 +104,24 @@ node wrap A.js B.js
 node wrap *.js
 ```
 
-> Caveat: As you can see, we have moved away from bare naked development with Notepad.exe, and at this point we would again recommend using `npm` and a module bundler instead if at all possible!
+> **Caveat:** As you can see, we have moved away from bare naked development with Notepad.exe, and at this point we would again recommend using `npm` and a module bundler instead if at all possible!
 
 #### Wrapping with `gulp`
 If you are into gulp, [`fin-hypergrid-client-module-maker`](https://npmjs.org/package/fin-hypergrid-client-module-maker) defines a `build` task that uses [`fin-hypergrid-client-module-wrapper`](https://github.com/fin-hypergrid/client-module-wrapper) (which supplies the above strings) to wrap your source file using the name defined in `package.json`. It also defines `lint`, `test`, and `doc` tasks for your convenience.
+
+> **Note:** `fin-hypergrid-client-module-maker` requires **Node v6.4.0** or higher (due to use of a destructuring assignment and a spread operator in a function call).
 
 ### Examples
 
 #### A. Loading a plug-in
 Let's say we have an app module `my-app` that depends on some Client Modules from the [`fin-hypergrid CDN`](https://fin-hypergrid.github.io), plus a couple of local modules which we'll call `A` and `B`. `B` is a Hypergrid plug-in which depends on `A`.
 
-> Note: By convention, a module's filename should reflect the module's name, although this is not required.
+> **Note:** By convention, a module's filename should reflect the module's name, although this is not required.
 
 `fin-hypergrid`, the Hypergrid build file, must always be loaded first as it contains the Module Loader which all other modules depend on.
 Then load other modules _in dependency order._
 
-> Note: Predefined modules do not need to be loaded as they are "baked into" (predefined in) Hypergrid.
+> **Note:** Predefined modules do not need to be loaded as they are "baked into" (predefined in) Hypergrid.
 
 _`index.html` (excerpt):_
 ```html
@@ -157,7 +159,7 @@ module.exports = app;
 
 As of version Hypergrid 3 you can "bring your own" data source using the new `DataSource` option.
 
-> Note: The `datasaur-local` data source is still included in 3.0.0 an is still the default when the `DataSource` option is not defined. However, `datasaur-local` will be removed as of Hypergrid 4.0.0, after which time there will be no default data source; you will need to supply one. So it is a good idea to start defining it now in your application source.
+> **Note:** The `datasaur-local` data source is still included in 3.0.0 an is still the default when the `DataSource` option is not defined. However, `datasaur-local` will be removed as of Hypergrid 4.0.0, after which time there will be no default data source; you will need to supply one. So it is a good idea to start defining it now in your application source.
 
 _`index.html` (excerpt):_
 ```html
@@ -184,7 +186,7 @@ var app = new App();
 module.exports = app;
 ```
 
-> Note: `require('datasaur-local')` will work in Hypergrid 3.0.0 _even without the `<script>` tag that loads it_ because as mentioned above, `datasaur-local` is still included. However, as of Hypergrid 4.0.0, the `<script>` tag will be required.
+> **Note:** `require('datasaur-local')` will work in Hypergrid 3.0.0 _even without the `<script>` tag that loads it_ because as mentioned above, `datasaur-local` is still included. However, as of Hypergrid 4.0.0, the `<script>` tag will be required.
 
 ### Legacy patterns
 Although the legacy expression `fin.Hypergrid` would still work, _don't use it!_ Use `require('fin-hypergrid')` instead. This will allow you to move to Browserify without having to make any changes later to my-app.js to accommodate the move.
@@ -207,9 +209,9 @@ Permissible _subfolder_ names include (see each index file for available _module
 * `dataModels` ([index](https://github.com/fin-hypergrid/core/blob/master/src/dataModels/index.js))
 * `features` ([index](https://github.com/fin-hypergrid/core/blob/master/src/features/index.js))
 
-> NOTE: Access internal modules is provided as a stop-gap measure for missing functionality. When such functionality is eventually provided, the exposed objects will be deprecated following a warning period.
+> **Note:** Access internal modules is provided as a stop-gap measure for missing functionality. When such functionality is eventually provided, the exposed objects will be deprecated following a warning period.
 
-> NOTE: Access to internal modules is limited to the subfolders listed above. By contrast, the Browserify require() interface has no such limitations. As the former is a subset of the later, migration from the former to the latter is guaranteed, but not necessarily the _vice versa._
+> **Note:** Access to internal modules is limited to the subfolders listed above. By contrast, the Browserify require() interface has no such limitations. As the former is a subset of the later, migration from the former to the latter is guaranteed, but not necessarily the _vice versa._
 
 ### External modules
 
@@ -224,6 +226,6 @@ Replace _module_ with any of the following:
 * [`datasaur-base`](https://npmjs.org/package/datasaur-base)
 * [`datasaur-local`](https://npmjs.org/package/datasaur-local)
 
-> Note: In the interests of maintaining a [flat dependency graph](https://docs.npmjs.com/how-npm-works/npm3), these modules _should not_ be loaded separately.
+> **Note:** In the interests of maintaining a [flat dependency graph](https://docs.npmjs.com/how-npm-works/npm3), these modules _should not_ be loaded separately.
 
-> Note: The two `datasaur` packages will be removed as of Hypergrid 4.0.0 but the `require()` syntax will still work providing you load the packages explicitly (with `<script>` tags).
+> **Note:** The two `datasaur` packages will be removed as of Hypergrid 4.0.0 but the `require()` syntax will still work providing you load the packages explicitly (with `<script>` tags).
