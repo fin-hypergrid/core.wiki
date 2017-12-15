@@ -1,3 +1,5 @@
+> TO DO: Needs editing and expansion, particularly regarding `getRow` which is absent from this page so far.
+
 ## Why you shouldn't (ab)use `getData`
 
 `getData` is not called by Hypergrid and should not be called by applications either. That said, if called it will return results. However...
