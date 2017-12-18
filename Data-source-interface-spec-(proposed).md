@@ -85,6 +85,6 @@ An optional convenience method that returns the object where the given method is
 
 This can be useful for testing purposes. Otherwise we do not recommend doing either. That said, a conceivable use case for an application would be to intentionally delete an implementation to force calls to use the fallback implementation.
 
-## Default interface
+## No default interface
 
 Although I toyed with the idea of providing a default interface (in `datasaur-base`), I eventually decided against doing so. The application instantiating the data source (_i.e.,_ Hypergrid) is now required to pass the expected interface. (Any other applications that want to use the new data source design will just have to do so as well.)
