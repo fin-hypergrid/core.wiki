@@ -88,3 +88,15 @@ This can be useful for testing purposes. Otherwise we do not recommend doing eit
 ## No default interface
 
 Although I toyed with the idea of providing a default interface (in `datasaur-base`), I eventually decided against doing so. The application instantiating the data source (_i.e.,_ Hypergrid) is now required to pass the expected interface. (Any other applications that want to use the new data source design will just have to do so as well.)
+
+### A word about the built-in `getRow` fallback
+
+For performance, the `getRow` fallback does not attempt to build a row object with column name key/value pairs on every call. Rather, an "row accessor," an object of getters with column names as keys, is built or rebuilt only when the schema changes. A hidden (_i.e.,_ non-enumerable) property `$$rowIndex` is set by a hidden method `$$getRow` which returns the accessor itself. The getters are then executed only as they are accessed (of course).
+
+So fairly performant since typically only a small handful of columns is access in this way. (I'm still investigating Hypergrid's use cases for `getRow`, eliminating them when possible, and making sure they are in fact not looping through all the columns!)
+
+This row accessor object has an important defect: All references to row objects gotten in this way are actually to the same object, all reflecting the current value of `$$rowIndex`. Developers should avoid using `getRow` altogether. If the data source implements `getRow` the fallback is not in play. But if they do use the fallback, they need to keep this defect in mind. The work-around is to clone the object with `Object.assign({}, dataSource.getRow(y))` which will execute all the getters and assemble a new object with primitive values. Of course it is precisely this looping we want to avoid!
+
+Note that the `getData` fallback copies each row object in this way.
+
+If you really need to use `getRow()` and `getData()`, try to avoid the fallbacks by using a data source that implements them, especially `getData()`. Local data sources should always implement both since the implementations are truly trivial and performant. For example, `datasaur-local`'s implementations are simply `return this.data[y]` and `return this.data`, respectively.
