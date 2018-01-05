@@ -31,7 +31,8 @@ These conduit properties are:
 * `cells` - a collection of cell properties objects, keyed by subgrid, row index, and column name
 * `rows` — a collection of row properties objects, keyed by sugrid and row index
 * `calculators` — a _registry_ of computed column functions, keyed by calculator name
-* `subgrids` — ordered list of subgrids (with options)
+* `subgrids` — ordered list of subgrids (with options), keyed by subgrid name or type
+* `features` <sup>\[v2.1.0]</sup> — ordered list of features, keyed by feature name
 * `columnIndexes` — ordered list of column indexes
 * `columnNames` — ordered list of column names
 
