@@ -12,7 +12,7 @@ Please Note the renaming of the yet to be official API calls:
 All notions of DrillDown and Hierarchy and now simply referred to as "tree'
 Everyone can take a look at an review this example [develop branch demo tree-column.html](https://github.com/openfin/fin-hypergrid/blob/develop/demo/tree-column.html)
 
-Updated 3/10/2017 based on https://github.com/openfin/fin-hypergrid/pull/574 and https://github.com/openfin/fin-hypergrid/pull/575 and https://github.com/openfin/fin-hypergrid/pull/571
+Updated 3/10/2017 based on Pull Requests [#574](https://github.com/openfin/fin-hypergrid/pull/574), [#575](https://github.com/openfin/fin-hypergrid/pull/575) and [#571](https://github.com/openfin/fin-hypergrid/pull/571).
 
 ### Properties
 
