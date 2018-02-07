@@ -6,7 +6,7 @@ On a practical level, JavaScript modules are files that resolve to a single obje
 
 ### Loading modules
 
-Let's take as an example, Hypergrid plug-ins, which are modules.
+Let's take as an example Hypergrid plug-ins, which are modules. Let's load a hypothetical plug-in named `event-logger`.
 
 The plug-in can be built into your app and loaded with it, or can be loaded separately by the client:
 * **CommonJS modules** are "bundles" together at build time into a single file which is loaded at run time with a single `<script>` tag.
@@ -14,9 +14,9 @@ The plug-in can be built into your app and loaded with it, or can be loaded sepa
 
 #### CommonJS modules
 
-At build time, Browserify or webpack converts `index.js` and any other files it "requires"
-(in this case `fin-hypergird` and `fin-hypergrid-event-logger` and anything they in turn "reuire")
- into _a single build file_, loaded by the client with a single `<script>` tag:
+At build time, Browserify or webpack converts a base file, typically `/index.js`, and any other files it "requires" (and anything they in turn "require", _etc._) into _a single build file._
+
+This file can then be loaded by the client with a single `<script>` tag:
 ```html
 <script src='my-build.js'></script>
 ```
@@ -33,7 +33,7 @@ If not using Browserify or webpack, the client loads each "required" module sepa
 ```
 In the above:
 1. Hypergrid loads itself synchronously into the `fin.Hypergrid` global.
-2. Other files then load themselves (synchronously or asynchronously) into members of the `fin.Hypergrid.modules` namespace.
+2. Other files must then be loaded (synchronously or asynchronously) into members of the `fin.Hypergrid.modules` namespace.
 
 The file `main.js` is a "wrapped" version of `index.js`:
 ```js
@@ -43,7 +43,7 @@ window.onload = (function(require){
 ```
 A gulp or grunt watch task can be set up to do the wrapping.
 
-Alternatively, you can avoid wrapping by using `Hypergrid.require()` instead of `require()`. The advantage of wrapping is that index.js remains a CommonJS module, which is nice if your intention to to eventually migrate to bundling the code into a single file with Browserify or webpack usage.
+Alternatively, you can avoid wrapping by using `Hypergrid.require()` instead of `require()`. The advantage of wrapping is that index.js remains a CommonJS module, which is nice if your intention to to eventually migrate to bundling the code into a single file with Browserify or webpack.
 
 ### Hypergrid Client Modules
 While the above guidelines are sufficient, a _Hypergrid Client Module_ has a wrapper that does both of the following:
