@@ -9,7 +9,7 @@ On a practical level, JavaScript modules are files that resolve to a single obje
 Let's take as an example, Hypergrid plug-ins, which are modules.
 
 The plug-in can be built into your app and loaded with it, or can be loaded separately by the client:
-* **CommonJS modules** are merged at build time into a single file which is loaded at run time with a single `<script>` tag.
+* **CommonJS modules** are "bundles" together at build time into a single file which is loaded at run time with a single `<script>` tag.
 * **Client modules** are individual files that are loaded at run time, each with its own `<script>` tag.
 
 #### CommonJS modules
