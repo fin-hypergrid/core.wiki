@@ -27,55 +27,52 @@ The grid property `grid.properties.theme` setter does the same thing:
 grid.properties.theme = myTheme;
 ```
 
-This grid property is provided so that a theme can be specified in a grid state object (see [_Persisting Grid State_](Persisting-Grid-State)), loaded along with the rest of the grid state properties:
+> As of Hypergrid 3.0.0, there is also a `grid.theme` setter which does the same thing.
+
+The `grid.properties.theme` setter is specifically provided so that a theme can be specified in a grid state object (see [_Persisting Grid State_](Persisting-Grid-State)), loaded along with the rest of the grid state properties:
 
 ```javascript
-var state = { ..., theme: myTheme, ... };
+var state = {
+    ..., // other properties
+    theme: myTheme
+};
 var grid = new Hypergrid({ state: state }); // either at grid instantiation...
 grid.loadState(state); // ...or later, after instantiation
+```
+
+Themes can be named or anonymous. Embedding a name in a theme definition makes the theme easily identifiable later on:
+
+```javascript
+console.log('Current theme is', grid.theme.themeName);
 ```
 
 ### Theme registry
 
 As of **Hypergrid v2.0.0**, themes can also be registered and thereafter referred to by name.
 
-There is a single global theme registry in `Hypergrid.themes`, a simple hash of themes by name. This is a shared property, accessible by all grid instances. This object is typically accessed indirectly via:
-* **To register a theme:**
-The `Hypergrid.registerTheme` method.
-* **To set a grid instance's theme:**
-The string overload of the `grid.applyTheme` method and the `grid.properties.theme` setter.
-* **To set a global theme for all grid instances:**
-The string overload of the `Hypergrid.applyTheme` method and the `Hypergrid.theme` setter.
+There is a single global theme registry (`Hypergrid.themes`), accessible by all grid instances.
 
-#### Registering a theme
+To register a theme:
+* `Hypergrid.registerTheme(themeObject)` (object must have a `themeName` property)
+* `Hypergrid.registerTheme(themeName, themeObject)` 
+* `Hypergrid.registerThemes(themeObjectsCollection)`
 
-To register your theme under the name "darkness" (for example) for subsequent reference by all grid instances:
+In the second form, `themeName` parameter overrides `themeObject.themeName`. Similarly, in the third form, each key in `themeObjectsCollection` overrides its object's `themeName` property. When there is no such property, it is created using the parameter value or key.
 
-```javascript
-Hypergrid.registerTheme('darkness', myTheme); // register a theme
-// or:
-grid.properties.theme = 'darkness'; // apply a registered theme by name
-```
+To unregister a theme:
+* `Hypergrid.registerTheme(themeName)`
 
-The `applyTheme` grid method has a string overload that takes a registered theme name:
+To apply a registered theme to a specific grid instance:
+* `grid.applyTheme(themeName)`
+* `grid.properties.theme = themeName`
+* `grid.theme = themeName` (as of 3.0.0)
 
-As pointed out above, this serves the purpose of allowing a theme to be specified _by name_ in grid state object:
+To apply a registered them as the global theme:
+* `Hypergrid.applyTheme(themeName)`
+* `Hypergrid.theme = themeName`
 
-```javascript
-var state = { ..., theme: 'darkness', ... };
-```
+Any reference to a theme _by name_ requires it to have been previously registered.
 
-(Of course, any reference to a theme by name requires it have been previously registered.)
-
-#### Embedded names
-
-Themes can be named or anonymous. To name a theme, simply define its `themeName` (string) property.
-
-Embedding a name in a theme definition makes the theme easily identifiable later on:
-
-```javascript
-console.log('Current theme is', grid.theme.themeName);
-```
 
 The value returned by `grid.theme.themeName` will be one of:
 1. The name of the grid instance's applied theme (the original name, never an alias);
@@ -83,30 +80,18 @@ The value returned by `grid.theme.themeName` will be one of:
 3. the global theme name when the grid's theme is undefined (_i.e., when the grid instance has no theme applied to it, or a previously applied theme has been removed). This will be `'default'` when no global theme has been applied or the global theme has been removed.
 
 Note that `grid.properties.theme` will generally also return the theme name, although it differs subtly from `grid.theme.themeName` in that it will never return `'default'`; and under certain circumstances it will return the theme object itself. The reason for this is that this property is engineered for persisting state. Specifically, it returns:
-1. The registered theme name
-2. `undefined` when theme is undefined (which is excluded entirely by JSON.stringify); or
-3. the theme object otherwise.
+1. `undefined` when theme is undefined (which is excluded entirely by `JSON.stringify`); else
+2. theme name when the theme is registered; or
+3. theme object when the theme is unregistered.
 
 It is the application developer's responsibility to make sure the required themes are registered when the state is reloaded later.
-
-The two properties will 
-
-Themes with embedded names can be registered without specifying a name in the `registerTheme()` call:
-
-```javascript
-var myTheme = { themeName: 'darkness', ... };
-Hypergrid.registerTheme(myTheme); // register using embedded name
-// or:
-grid.properties.theme = 'darkness';
-```
 
 To successfully register a theme it must either have an embedded name _or_ be named upon registration. If your theme has both an embedded name _and_ a name specified to `registerTheme`, the name in the call will override the embedded name:
 
 ```javascript
 var myTheme = { themeName: 'darkness', ... };
 Hypergrid.registerTheme('dark-knight', myTheme);
-// or:
-grid.properties.theme = 'dark-knight';
+grid.properties.theme; // 'dark-knight'
 ```
 
 #### Theme aliases
@@ -117,8 +102,6 @@ Registering a theme multiple times under different names creates aliases (synony
 Hypergrid.registerTheme('darkness', myTheme);
 Hypergrid.registerTheme('nighttime', myTheme);
 ```
-
-If the theme being registered doesn't already have an embedded name, the name given in the `registerTheme` call is embedded.
 
 #### Theme library
 
