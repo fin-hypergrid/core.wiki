@@ -4,11 +4,11 @@ Hypergrid maintains a set of `properties` objects, arranged in a hierarchy.
 
 Given a grid instance, `var grid = New Hypergrid`:
 
-1. **`Hypegrid.defaults`** (synonym: `Hypergrid.properties`): At the root of the properties hierarchy is the `defaults` object, common to all grid instances, containing the default definitions for all the properties of all of the following descending objects.
+1. **`Hypegrid.defaults`** (synonym: `Hypergrid.properties`): At the root of the properties hierarchy is the `defaults` object, common to all grid instances, containing the default definitions for all the properties of all of the following descending objects. The defaults layer can also be thought of as a _global theme,_ affecting all grid instances on the page. (In fact applying a global theme actually merely overwrites properties in this layer. See the [Themes](https://github.com/fin-hypergrid/core/wiki/Themes) wiki for details.)
 2. **`grid.theme`**  Each grid instance starts with it's own `theme` layer, which is where skin adjustments are applied.
-2. **`grid.properties`** Each grid instance continues with this `properties` layer, which contains the grid's "own" properties, including its dynamic grid property setters/getters.
-2. **`column.properties`** Each column object has its own `properties` object, extended from `grid.properties`.
-3. **Cell:** These are optional and only created as needed for individual cells, extended from its column's properties object. See [_Accessing cell properties_](#accessing-cell-properties) below for more info.
+3. **`grid.properties`** Each grid instance continues with this `properties` layer, which contains the grid's "own" properties, including its dynamic grid property setters/getters.
+4. **`column.properties`** Each column object has its own `properties` object, extended from `grid.properties`.
+5. **`cell.properties`** Each cell may _potentially_ have its own `properties` object, extended from the cell's `column.properties` object. Cell properties objects differ from the other properties objects, however, in that they are only created as needed. See [_Accessing cell properties_](#accessing-cell-properties) below for more info.
 
 The hierarchy effects a cascade, which is to say that the each cell of the grid is rendered according to the "sum" of each of the layers described above.
 
