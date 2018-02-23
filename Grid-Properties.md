@@ -1,16 +1,61 @@
-Hypergrid maintains a set of `properties` objects, arranged in a hierarchy.
+### Definition
 
-> **Advisory:** Before continuing, the reader should have a firm grasp of JavaScript's system of [prototypal inheritance](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Inheritance_and_the_prototype_chain), specifically [as pertains to plain objects](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Inheritance_and_the_prototype_chain#With_Object.create): How the prototype chain works at a basic level with plain objects (_i.e.,_ without regard to object constructors and methods) and what it means for an object to have been _extended from_ another object.
+When we speak of collectively of _grid properties_ (a.k.a. _look & feel_ or _LnF_ properties), we are actually referring to a series of JavaScript objects that describe the appearance and behavior of the grid as well as individual columns, rows and cells.
 
-Given a grid instance, `var grid = New Hypergrid`:
+This series of _properties collections_ (as we call them) is arranged in a hierarchy that takes full advantage of JavaScript's prototype chain.
 
-1. **`Hypegrid.defaults`** (synonym: `Hypergrid.properties`): At the root of the properties hierarchy is the `defaults` object, common to all grid instances, containing the default definitions for all the properties of all of the following descending objects. The defaults layer can also be thought of as a _global theme,_ affecting all grid instances on the page. (In fact applying a global theme actually merely overwrites properties in this layer. See the [Themes](https://github.com/fin-hypergrid/core/wiki/Themes) wiki for details.)
-2. **`grid.theme`**  Each grid instance starts with it's own `theme` layer, which is where skin adjustments are applied.
-3. **`grid.properties`** Each grid instance continues with this `properties` layer, which contains the grid's "own" properties, including its dynamic grid property setters/getters.
-4. **`column.properties`** Each column object has its own `properties` object, extended from `grid.properties`.
-5. **`cell.properties`** Each cell may _potentially_ have its own `properties` object, extended from the cell's `column.properties` object. Cell properties objects differ from the other properties objects, however, in that they are only created as needed. See [_Accessing cell properties_](#accessing-cell-properties) below for more info.
+> **Advisory:** Before continuing, make sure you have a firm grasp of [prototypal inheritance](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Inheritance_and_the_prototype_chain), specifically [as pertains to plain objects](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Inheritance_and_the_prototype_chain#With_Object.create): How the prototype chain works at a basic level, without regard to object constructors and methods, and what it means for an object to have been "extended from" or "created from" another object.
 
-The hierarchy effects a cascade, which is to say that the each cell of the grid is rendered according to the "sum" of each of the layers described above.
+The semantics of this hierarchy are laid out in the next section, but before we get to that let's define the various types of properties collections.
+
+#### Grid LnF props
+Given a grid instance that models (represents) the grid,, for example `var grid = new Hypergrid`, the grid's properties collection is referenced as `grid.properties`.
+
+#### Column LnF props
+Columns are also backed by column objects. For example `var column = grid.getColumn(i)` models a given column `i` whose properties collection is referenced as `column.properties`. All column `properties` collections have their prototype set to `grid.properties`. In this way, a column LnF property overrides the grid LnF property of the same name — but only when the column has such a property; otherwise the grid property applies to that column.
+
+#### Cell LnF props
+For performance reasons, individual cells in Hypergrid are not modeled. They can however have a properties collection. Hypergrid only creates a cell properties collection when needed; cells with no LnF properties to override do not have a properties collection because they do not require one. Many methods exist for setting and getting cell LnF properties and cell properties collections, for example `column.setCellProperty(y, key, value)`, which sets a property `key` on the cell in row `y` to `value`. Setting even a single LnF property on a cell creates a properties collection for that cell (with `column.prototype` as its prototype, and so forth, recalling that the column's prototype is in turn set to `grid.properties`). When an application tries to get a cell's LnF property but the cell doesn't actually have a properties collection, the column's LnF property with the same name is referenced instead. (There are also methods to explicitly reference a cell LnF property or property collection, returning results <span title='"if and only if"'>**iff**</span> the collection exists.) 
+
+#### Row LnF props
+Rows, like cells, are not modeled and only have LnF properties collections created for them as needed.
+
+> **Implementation note:** Unlike cell (and column) properties collections, row properties collections do not participate in the prototype chain. Row LnF properties must be explicitly copied to the LnF `config` object handed to the cell renderer for each and every cell. Furthermore, when cell LnF props are applied _after_ row LnF props, the cells' props must be copied as well. None of this is necessary when row properties are disabled.
+
+#### Row striping LnF props
+Row stripes can be thought of as global row LnF properties, on top of which regular row LNF properties can be layered. Row properties objects exist in an array in the `rowStripes` property, which is provided modulo (cyclically). When `rowStripes` is falsy, there are no row stripes properties collections, and hence no row striping.
+
+### The LnF properties hierarchy
+
+Each cell in a grid has several properties collections objects, arranged into a series of "layers." Properties defined in upper layers supersede those of the same name defined in lower layers. The bottom layer contains a complete set of _defaults,_ fallback values for the required properties. We call this series of properties objects the _properties hierarchy._
+
+For each grid cell, the hierarchy consists of the following layers, _listed from the bottom up:_
+
+#### Layer 1: `Hypegrid.defaults`
+At the root of the properties hierarchy is the `defaults` object, containing the default definitions for all properties. All succeeding layer are instance layers (owned by a specific grid instance).
+
+This layer is common to all grid instances. Applying a [global theme](https://github.com/fin-hypergrid/core/wiki/Themes#the-global-theme) actually overwrites properties in this layer.
+
+Synonym: `Hypergrid.properties`.
+
+#### Layer 2. `grid.theme`
+Each grid instance starts with it's own `theme` layer, which is where skin adjustments are applied.
+
+#### Layer 3. `grid.properties`
+Each grid instance continues with this `properties` layer, which contains the grid's "own" properties, including its dynamic grid property setters/getters.
+
+#### Layer 4. `column.properties`
+Each column object has its own `properties` object, extended from `grid.properties`.
+
+#### Layer 5. `cell.properties`
+Each cell may _potentially_ have its own `properties` object, extended from the cell's `column.properties` object. Cell properties objects differ from the other properties objects, however, in that they are only created as needed. See [_Accessing cell properties_](#accessing-cell-properties) below for more info.
+
+#### Layer 6. `config`
+This layer is only available at render time. This is the configuration object passed through the application's optional `getCell` function, which may freely mutate it, before it is then passed to the cell renderer.
+
+### Example
+
+The hierarchy effects a cascade, somewhat like a web page's [Cascading Style Sheets (CSS)](https://developer.mozilla.org/docs/Web/CSS), which is to say that each cell of the grid is rendered according to a reduction of each of the layers described above.
 
 For example, consider a specific property, `color`. This property accepts a [CSS color spec](https://developer.mozilla.org/en-US/docs/Web/CSS/color) for rendering text. To set the text color for the entire grid (_i.e.,_ all cells of all columns) to red, simply set it on the grid properties object:
 ```javascript
