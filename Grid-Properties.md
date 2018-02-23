@@ -27,7 +27,7 @@ Row stripes can be thought of as global row LnF properties, on top of which regu
 
 ### The LnF properties hierarchy
 
-Each cell in a grid has several properties collections objects, arranged into a series of "layers." Properties defined in upper layers supersede those of the same name defined in lower layers. The bottom layer contains a complete set of _defaults,_ fallback values for the required properties. We call this series of properties objects the _properties hierarchy._
+Each cell in a grid has a stack of properties collections objects, implemented as JavaScript prototype chain into a series of "layers." Properties defined in upper layers supersede those of the same name defined in lower layers. The bottom layer contains a complete set of _defaults,_ fallback values for the required properties. We call this series of properties objects the _properties hierarchy._
 
 For each grid cell, the hierarchy consists of the following layers, _listed from the bottom up:_
 
