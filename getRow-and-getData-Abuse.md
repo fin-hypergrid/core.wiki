@@ -1,20 +1,24 @@
-## `getRow` usage
+## `getRow`
 
-The [default `getRow` implementation]() is injected when the data model has no implementation of its own (along with all the methods marked "injected" in [the API doc](file:///Users/joneit/repos/fin-hypergrid/doc/dataModelAPI.html).
+Data models should only implement `getRow(y)` when it is "convenient" to do so, when an efficient implementation is possible. Otherwise, the "lazy" default implementation is usually the best alternative. _The following advice pertains only to data models that do _not_ implement `getRow()`._
 
-For performance, the `getRow` fallback does not attempt to build a row object with column name key/value pairs on every call. Rather, an "row accessor," an object of getters with column names as keys, is built or rebuilt only when the schema changes. A hidden (_i.e.,_ non-enumerable) property `$$rowIndex` is set by a hidden method `$$getRow` which returns the accessor itself. The getters are then executed only as they are accessed (of course).
+The [default `getRow` implementation](https://github.com/fin-hypergrid/core/tree/master/src/behaviors/dataModel/fallbacks.js#L24-L27) is injected when the data model has no implementation of its own (along with all the methods marked "injected" in [the API doc](https://github.com/fin-hypergrid/core/tree/master/src/behaviors/dataModel/fallbacks.js).
 
-So fairly performant since typically only a small handful of columns is access in this way. (I'm still investigating Hypergrid's use cases for `getRow`, eliminating them when possible, and making sure they are in fact not looping through all the columns!)
+For performance, the `getRow` fallback does not attempt to build a row object with column name key/value pairs on every call. Rather, it returns a proxy object with an accessor (getter/setter) for each column. The proxy object is (re)built by [`initDataRowProxy `](https://github.com/fin-hypergrid/core/tree/master/src/behaviors/dataModel/schema.js#L116-L157) whenever the schema changes.
 
-This row accessor object has an important defect: All references to row objects gotten in this way are actually to the same object, all reflecting the current value of `$$rowIndex`. Developers should avoid using `getRow` altogether. If the data source implements `getRow` the fallback is not in play. But if they do use the fallback, they need to keep this defect in mind. The work-around is to clone the object with `Object.assign({}, dataSource.getRow(y))` which will execute all the getters and assemble a new object with primitive values. Of course it is precisely this looping we want to avoid!
+`getRow` simply sets the "hidden" (non-enumerable) property `dataRowProxy.$y$` before returning `dataRowProxy` itself. The getters are executed "lazily" (only as they are accessed).
 
-Note that the `getData` fallback copies each row object in this way.
+So fairly performant because typically only a small handful of columns are accessed in this way.
+
+This row accessor object has an important defect: All references to row objects gotten in this way are actually to the same object, all reflecting the current value of `dataRowProxy.$y$`. We have eliminated most of Hypergrid's internal use cases for `getRow`. In general, developers should try to avoid using `getRow()` altogether. When it is necessary to work with data row objects, and in particular to retain more than one in memory at a time, the work-around is to clone the object with `Object.assign({}, dataSource.getRow(y))` before accessing another row. This will however execute all the getters and at once to assemble a new object with primitive values, which is course the worse case scenario for a lazy object.
 
 If you really need to use `getRow()` and `getData()`, try to avoid the fallbacks by using a data source that implements them, especially `getData()`. Local data sources should always implement both since the implementations are truly trivial and performant. For example, `datasaur-local`'s implementations are simply `return this.data[y]` and `return this.data`, respectively.
 
-## Why you shouldn't (ab)use `getData`
+## `getData`
 
-`getData` is not called by Hypergrid and should not be called by applications either. That said, if called it will return results. However...
+Data models should only implement `getData()` when it is "convenient" to do so, when an efficient implementation is possible. Otherwise, the "lazy" default implementation may be the best alternative. _The following advice pertains only to data models that do _not_ implement `getData()`._
+
+`getData` is not called by Hypergrid and should not be called by applications either. That said, if the default implementation is called it will return results. However, because it does copy all the data from every row, the developer is cautioned not to abuse it.
 
 `getData` should _not_ be used as a general purpose way to inspect or search grid data. The reason for this advice is that applications should make no assumptions about how the underlying data model maintains its data. While data models that maintain an internal array of `dataRow` objects will be performant (returning a reference to that array), other data models may have no such internal structure. Therefore, _on each and every call_ to `getData()`, such data models will construct a `dataRow` object for each row of data, and construct an array to contain them. This obviously cannot be performant for any sizable grid as it requires copying the data.
 
