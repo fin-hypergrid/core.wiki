@@ -26,29 +26,32 @@ npm init # accept all the defaults for the interactive questions
 echo "var Hypergrid = require('fin-hypergrid');" > index.js
 echo "var grid = new Hypergrid({ data: [{ a:5, b:7 },{ a:10, b:20 }] });" >> index.js
 echo '<body><script src="build.js"></script></body>' > index.html
-```
-Normally (once 3.0.0 is released and published on npm):
-```bash
+
+# download Hypergrid and update your package.json file (see caveat below)
 npm --save fin-hypergrid
-```
-Until then however, you have to edit package.json, adding:
-```json
-  "dependencies": {
-    "fin-hypergrid": "github:fin-hypergrid/core#3.0.0-alpha"
-  },
-```
-And then install it directly from the github tagged commit:
-```bash
+
+# install dependencies (both Hypergrid's and your app's, if any)
 npm install
-```
-The rest is the same for either of the above install methods:
-```bash
-# bundle the app
+
+# Bundle your app together with Hypergrid and all dependencies
+npm install -g browserify # only do this step once
 browserify index.js -do build.js # -d ("debug") includes source map in output
 
 # run the app in the browser
 open index.html # caveat: open only works on the mac
 ```
+
+**Caveat:** As of this writing, Hypergrid 3.0.0 is in review and not yet published to npm. Not to worry, however. You can still install 3.0.0 as an npm module by using npm's github protocol and referring to the proper "commit-ish" in the fragment string. To facilitate this, I have put a (squashed) copy of the 3.0.0 pull request in an `alpha` branch. The commit you want is tagged as `v3.0.0-alpha`. Unfortunately, the following does not currently work (it hangs):
+```bash
+npm install github:fin-hypergrid/core#v3.0.0-alpha
+```
+The work-around is to skip this step but add the source string as a dependency to your package.json file:
+```js
+  "dependencies": {
+    "fin-hypergrid": "github:fin-hypergrid/core#v3.0.0-alpha"
+  }
+```
+It'll get installed with the rest of your dependencies (if any) on the next step (`npm install`). (Incidentally, the "github:" part is optional; npm knows it's github just by virtue of it containing a slash `/` character.)
 
 ### Alternative # 2: Clone the repo from GitHub
 This example shows cloning the repo but not creating a build file (or the demo) but rather bundling Hypergrid together with your app. Alternative # 1 does pretty much the same thing and is simpler. As noted above (Alternative # 0), cloning the repo is not recommended unless you intend to be woking on Hypergrid itself. This is a needlessly complicated alternative compared to # 1.
@@ -68,7 +71,8 @@ echo "var Hypergrid = require('fin-hypergrid');" > index.js
 echo "var grid = new Hypergrid({ data: [{ a:5, b:7 },{ a:10, b:20 }] });" >> index.js
 echo '<body><script src="build.js"></script></body>' > index.html
 
-# bundle the app
+# Bundle your app together with Hypergrid and all dependencies
+npm install -g browserify # only do this step once
 browserify index.js -do build.js # -d ("debug") includes source map in output
 
 # run the app in the browser
@@ -90,9 +94,3 @@ echo '<script src="build.js"></script></body>' >> index.html
 
 ### Alternative # 4: Fork the repo
 Not recommended.
-
-### Browserify dependency
-Alternatives # 1 and # 2 above depend on browserify. To install it:
-```bash
-npm install -g browserify
-```
