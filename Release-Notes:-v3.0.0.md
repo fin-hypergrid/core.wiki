@@ -8,16 +8,20 @@ as of 2/26/2018|
 
 </small>
 
+In addition to the following **Hypergrid 3.0** release notes, readers are urged to review the additional improvements and new features that debuted recently with **Hypergrid 2.1** — in particular the `2.1.4` release which back-ported some features originally developed for 3.0.0:
+* The lengthy `2.1.0` (13 Jan 2018) release notes (see [_Release Notes: v2.1.0_](https://github.com/fin-hypergrid/core/wiki/Release-Notes%3A-v2.1.0) wiki page)
+* The brief `2.1.2` (30 Jan 2018), `2.1.3` (15 Feb 2018), and `2.1.4` (22 Feb 2018) release notes (see [_Releases_](https://github.com/fin-hypergrid/core/releases) page)
+
 ## Contents
 
 The main features of the 3.0.0 release are:
+
 * [Data model](#data-model)
   * [Externalized data model](#externalized-data-model)
   * [Data model events](#data-model-events)
 * [Schema](#schema)
-  * [Schema dictionary](#schema-dectionary)
+  * [Schema dictionary](#schema-dictionary)
 * [Properties](#Properties)
-  * [Row properties](#row-properties)
   * [Property layering](#property-layering)
   * [Row & cell property storage](#row--cell-property-storage)
 * [Modules](#modules)
@@ -45,20 +49,52 @@ The data source can now be specified as an option to the DataModel constructor (
 See [_Data source interface spec (proposed)_](https://github.com/fin-hypergrid/core/wiki/Data-source-interface-spec-(proposed)) (a wiki) for details.
 
 ### Data model events
+\[Content needed.]
 
 ## Properties
 
-### Row properties
-
 ### Property layering
+
+Control of the order in which property layers are applied for cell rendering was added as the [`propClassLayers`](https://github.com/fin-hypergrid/core/wiki/Release-Notes%3A-v2.1.0#property-layers) property in `v2.1.0`.
+
+As a convenience feature, `v3.0.0` merely adds a collection of layering configurations, `propClassLayersMap`. Use these predefined configurations to easily set the `propClassLayers` array:
+```js
+grid.properties.propClassLayers = grid.properties.propClassLayersMap.DEFAULT;
+```
+Like `propClassEnum`, it is defined in the properties object merely as a means of making it universally available wherever props are available.
+
+It comes with two predefined configurations (developer are free to add their own custom configurations):
+
+Configuration | Description
+--- | ---
+`DEFAULT` | (grid properties) ← column properties ← row stripe properties ← row properties ← cell properties
+`NO_ROWS` | (grid properties) ← (column properties) ← cell properties
+
+(Parentheses above indicate implicit properties collections that are part of the prototype chain of the non-parenthesized collection appearing to its right.)
+
+Setting the `propClassLayers` array, besides affecting the appearance of the grid, can also significantly affect performance. Therefore, although row properties are on by default, if an application is not using them, better performance will be realized by eliminating them from the list with:
+```js
+grid.properties.propClassLayers = grid.properties.propClassLayersMap.NO_ROWS;
+```
 
 ### Row & cell property storage
 Row and cell properties are row-specific things that necessarily parallel the row data (as "row metadata" or simply "metadata"). The metadata can be stored in the data rows themselves or in a separate parallel data structure. Storing it with the data rows makes it especially convenient to persist the metadata along with the actual row data.
 
-See the [_Row and cell properties as metadata_](https://github.com/fin-hypergrid/core/wiki/Row-and-cell-properties-as-metadata) wiki for details.
+The default local data model stores metadata in a "hidden" column in the data rows.
+
+As explained in the wiki page on this subject, [_Row and cell properties as metadata_](https://github.com/fin-hypergrid/core/wiki/Row-and-cell-properties-as-metadata), if not implemented by the data model itself, Hypergrid injects default implementations for [`getRowMetadata(y, create)`]() and [`setRowMetadata(y, newMetadata)`]() into the data model which store the metadata in a separate array or hash, `this.metadata`.
+
+The wiki page [_Row and cell properties as metadata_](https://github.com/fin-hypergrid/core/wiki/Row-and-cell-properties-as-metadata) has been updated to include these new interface additions.
 
 ## Modules
+
+Hypergrid keeps a list of module references in `Hypergrid.modules`, the source for both module hooks and modules loaded with `Hypergrid.require()`.
+
 ### Module hooks
+Some members of `Hypergrid.modules` are "hooks," references to modules that can easily be overridden with alternatives (that implement the same interface, of course). When a piece of Hypergrid code needs access to one of these external modules, it references it through its hook in `Hypergrid.modules` rather than through `require()`. This way, if the hook is overridden, Hypergrid will use the override.
+
+Hooks inlcude... \[to be filled in later].
+
 ### Module Loader
 
 The Hypergrid Module Loader implementation (`Hypergrid.require()`) has been expanded somewhat.
@@ -123,16 +159,19 @@ Also, moved `createColumns()` call from `setState` to `clearState` because colum
 Moved all code dealing with themes from Hypergrid.js to a new file themes.js.
 
 ### Theme Registry
-
+\[Content needed.]
 
 #### New method: `registerThemeCollection()`
 Registers a whole hash of themes all at once. Just a one liner with a loop.
 
 ### Grid `theme` setter
+\[Content needed.]
 
 ### Removing themes
+\[Content needed.]
 
 ### Captured polymer themes
+\[Content needed.]
 
 #### New repo: [`fin-hypergrid-themes`](https://github.com/fin-hypergrid/themes)
 Also created a new repo and moved the unused buildTheme.js file to it. This file contains the `buildTheme` function which is verbatim from the original polymer version of Hypergrid (except renamed from `buildPolymerTheme`). It builds a Hypergrid theme object from a loaded Polymer Theme CSS stylesheet. It is still useful since you can utilize a Polymer Theme without having to be a Polymerized app.
