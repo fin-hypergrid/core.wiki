@@ -16,12 +16,8 @@ gulp
 ```
 
 ### Alternative # 1: install the npm module
-Alternatives # 1 and # 2 depend on browserify. To install it:
-```bash
-npm install -g browserify
-```
  
-Alternative # 1 is the recommended approach for serious development:
+This is the recommended approach for serious development:
 ```bash
 # create an app
 mkdir app
@@ -94,3 +90,9 @@ echo '<script src="build.js"></script></body>' >> index.html
 
 ### Alternative # 4: Fork the repo
 Not recommended.
+
+### Browserify dependency
+Alternatives # 1 and # 2 above depend on browserify. To install it:
+```bash
+npm install -g browserify
+```
