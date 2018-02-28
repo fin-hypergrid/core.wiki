@@ -72,8 +72,8 @@ Symbol | Meaning
 **g** | `var g = new Hypergrid(options)`
 **b** | `var b = g.behavior`
 **d** | `var m = b.dataModel`<br>_This will be the default data model when not provided in `options.dataModel`._
-<sup>2</sup> | Hypergrid version 2<br>_Note: Column **m<sup>2</sup>** refers to v2's default "data source" implementation._
-<sup>3</sup> | Hypergrid version 3<br>_Note: Column **m<sup>3</sup>** refers to the v3 data model API spec._
+<sup>2</sup> | Hypergrid version 2<br>_Note: Column **m<sup>2</sup>** refers to v2's internal `dataModel` object._
+<sup>3</sup> | Hypergrid version 3<br>_Note: Column **m<sup>3</sup>** refers to the v3 data model API for the now-external `dataModel` object._
 &nbsp; | method is undefined
 • | method is defined
 d | method is deprecated as of 3.0.0 in favor of the data model version<br>_Still works but issues a console warning that it will be removed in a future version._
