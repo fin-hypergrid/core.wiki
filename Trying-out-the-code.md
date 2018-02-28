@@ -31,7 +31,7 @@ echo '<body><script src="build.js"></script></body>' > index.html
 
 # Do one of the following:
 npm install --save fin-hypergrid # latest version published to npmjs.org
-npm install --save 'github:fin-hypergrid/core#alpha' # unpublished alpha branch (quotes required!):
+npm install --save 'github:fin-hypergrid/core#alpha' # unpublished alpha branch
 
 # install dependencies (both Hypergrid's and your app's, if any)
 npm install
