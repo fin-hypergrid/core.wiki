@@ -1,16 +1,10 @@
-<small>
-
 NOTICE|
 :-:|
 This document is still a|
 **Work-in-Progress**|
 as of 2/26/2018|
 
-</small>
-
-In addition to the following **Hypergrid 3.0** release notes, readers are urged to review the additional improvements and new features that debuted recently with **Hypergrid 2.1** — in particular the `2.1.4` release which back-ported some features originally developed for 3.0.0:
-* The lengthy `2.1.0` (13 Jan 2018) release notes (see [_Release Notes: v2.1.0_](https://github.com/fin-hypergrid/core/wiki/Release-Notes%3A-v2.1.0) wiki page)
-* The brief `2.1.2` (30 Jan 2018), `2.1.3` (15 Feb 2018), and `2.1.4` (22 Feb 2018) release notes (see [_Releases_](https://github.com/fin-hypergrid/core/releases) page)
+> **ADVISORY for those upgrading directly from Hypergrid v2.0:** Before reading the following **Hypergrid 3.0** release notes, it is essential to review [_Release Notes: v2.1.0_](https://github.com/fin-hypergrid/core/wiki/Release-Notes%3A-v2.1.0) from 13 Jan 2018, as well as the notes for `2.1.2` (30 Jan 2018), `2.1.3` (15 Feb 2018), and `2.1.4` (22 Feb 2018) on the repo's [_Releases_](https://github.com/fin-hypergrid/core/releases) page.
 
 ## Contents
 
@@ -42,11 +36,57 @@ The main features of the 3.0.0 release are:
 
 ### Externalized data model
 
-In addition to codifying the data source interface, the data source module is now fully externalized with a black-box interface with minimal requirements. Hypergrid makes no assumptions about the data source's design or implementation details, just so long as it conforms to the minimum interface.
+The Hypergrid data model object is now a fully externalized [_black box_](https://en.wikipedia.org/wiki/Black_box) object. Hypergrid makes no assumptions about the data source's design or implementation details, just so long as it conforms to the interface as defined on the [`dataModelAPI`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html) doc page.
 
-The data source can now be specified as an option to the DataModel constructor (which can come from the behavior constructor (which can come from the Hypergrid constructor)).
+Formerly, `grid.behavior.dataModel` was an internal object that referenced an external object, `grid.behavior.dataModel.dataSource`. As of 3.0, there is no longer an internal data model object; `grid.behavior.dataModel` now references the external data model object directly.
 
-See [_Data source interface spec (proposed)_](https://github.com/fin-hypergrid/core/wiki/Data-source-interface-spec-(proposed)) (a wiki) for details.
+To read the following table, refer to the table Legend below it. Column **m<sup>3</sup>** summarizes the new data model interface requirements (as detailed on the [`dataModelAPI`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html) doc page) while the other columns compare grid, behavior, and dataModel API, version 2 _vs._ version 3:
+
+Method | g<sup>2</sup> | g<sup>3</sup> | b<sup>2</sup> | b<sup>3</sup> | m<sup>2</sup> | m<sup>3</sup>
+---                |:-:|:-:|:-:|:-:|:-:|:-:
+`apply`            |   |   |   |   |   | o
+`click`            |   |   |   |   |   | o
+`getCell`          |   |   |   |   | • | o
+`getCellEditorAt`  | • | • | • | • | • | o
+`getColumnCount`   | • | • |   | • | • | o
+`getData`          |   |   | • | • | • | o
+`getMetadataStore` |   |   |   |   |   | o
+`getRowIndex`      |   |   |   |   |   | o
+`getRow`           | • | d | • | d | • | o
+`getRowCount`      | • | • | • | • | • | r
+`getRowMetadata`   |   |   |   |   |   | o
+`getSchema`        |   |   |   |   |   | r
+`getValue`         | • | • | • | • | • | r
+`isDrillDown`      |   |   |   |   |   | o
+`setMetadataStore` |   |   |   |   |   | o
+`setRow`           |   |   |   |   |   | o
+`setRowMetadata`   |   |   |   |   |   | o
+`setSchema`        |   |   |   |   |   | o
+`setValue`         | • | • | • | • | • | o
+`schema` _(accessor)_ ||   |   | • |   |
+
+Legend:
+
+Symbol | Meaning
+:-: | ---
+**g** | `var g = new Hypergrid(options)`
+**b** | `var b = g.behavior`
+**d** | `var m = b.dataModel`<br>_This will be the default data model when not provided in `options.dataModel`._
+<sup>2</sup> | Hypergrid version 2<br>_Note: Column **m<sup>2</sup>** refers to v2's default "data source" implementation._
+<sup>3</sup> | Hypergrid version 3<br>_Note: Column **m<sup>3</sup>** refers to the v3 data model API spec._
+&nbsp; | method is undefined
+• | method is defined
+d | method is deprecated as of 3.0.0 in favor of the data model version<br>_Still works but issues a console warning that it will be removed in a future version._
+r | data model implementation **r**equired
+o | data model implementation **o**ptional<br>_Fallback injected by Hypergrid if unimplemented._
+
+The minimum requirement as outlined on that page is an object with three methods: `getRowCount()`, `getSchema()`, and `getValue(x, y)`.
+
+This change isn't as dramatic as it sounds and is largely backwards compatible with the old `dataSource` external object
+
+Comparison of old and new `grid.behavior.dataModel` object.
+
+The data model can now be specified as `options.dataModel`, passed to the `Hypergrid` constructor, or subsequently to the behavior constructor via `grid.setBehavior()` or `grid.behavior.setData()`.
 
 ### Data model events
 \[Content needed.]
@@ -213,4 +253,4 @@ The main file, previously `./src/Hypergrid.js` is now in its own folder and has 
 ## Deprecated documents
 Following 3.0.0-related documents discussed proposals for updating the data model and are now obsolete.
 * ~_Proposal for slimmed down data model_ (Issue #614)~ _(closed)_
-* The ~[_Data source interface spec (proposed)_](https://github.com/fin-hypergrid/core/wiki/Data-source-interface-spec-(proposed))~ wiki page is now obsolete. _(gutted)_
+* The ~[_Data source interface spec (proposed)_](https://github.com/fin-hypergrid/core/wiki/Data-source-interface-spec-(proposed))~ wiki page is now obsolete. _(gutted; now refers reader to [`dataModelAPI`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html) page)_
