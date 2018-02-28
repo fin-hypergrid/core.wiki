@@ -1,6 +1,10 @@
 ## `getRow`
 
-Data models should only implement `getRow(y)` when it is "convenient" to do so, when an efficient implementation is possible. Otherwise, the "lazy" default implementation is usually the best alternative. _The following advice pertains only to data models that do _not_ implement `getRow()`._
+_Bona fide_ use cases for `getRow(y)` are rare; `getValue(x, y)` is almost always preferred. Any use of `getRow(y)` is suspect because it assumes a row-oriented data set with named columns. Calling `getRow(y)` and consuming the result on a data model that does not match these assumptions is inefficient at best.
+
+**Recommendation:** Data models should only implement `getRow(y)` when an efficient implementation is possible. Otherwise, the default implementation injected by Hypergrid into data models lacking an implementation is sufficient and usually the best alternative (because of its "lazy" design).
+
+_The following advice pertains only to data models that do _not_ implement `getRow()`._
 
 The [default `getRow` implementation](https://github.com/fin-hypergrid/core/tree/master/src/behaviors/dataModel/fallbacks.js#L24-L27) is injected when the data model has no implementation of its own (along with all the methods marked "injected" in [the API doc](https://github.com/fin-hypergrid/core/tree/master/src/behaviors/dataModel/fallbacks.js).
 
@@ -8,11 +12,11 @@ For performance, the `getRow` fallback does not attempt to build a row object wi
 
 `getRow` simply sets the "hidden" (non-enumerable) property `dataRowProxy.$y$` before returning `dataRowProxy` itself. The getters are executed "lazily" (only as they are accessed).
 
-So fairly performant because typically only a small handful of columns are accessed in this way.
+This is fairly performant because typically only a small handful of columns are accessed in this way.
 
-This row accessor object has an important defect: All references to row objects gotten in this way are actually to the same object, all reflecting the current value of `dataRowProxy.$y$`. We have eliminated most of Hypergrid's internal use cases for `getRow`. In general, developers should try to avoid using `getRow()` altogether. When it is necessary to work with data row objects, and in particular to retain more than one in memory at a time, the work-around is to clone the object with `Object.assign({}, dataSource.getRow(y))` before accessing another row. This will however execute all the getters and at once to assemble a new object with primitive values, which is course the worse case scenario for a lazy object.
+**Caveat:** This row accessor object has an important defect. All references to row objects gotten in this way are actually to the same object, all reflecting the current value of `dataRowProxy.$y$`. We have eliminated most of Hypergrid's internal use cases for `getRow`. In general, developers should try to avoid using `getRow()` altogether. When it is necessary to work with data row objects, and in particular to retain more than one in memory at a time, the work-around is to clone the object with `Object.assign({}, dataSource.getRow(y))` before accessing another row. This will however execute all the getters and at once to assemble a new object with primitive values, which is course the worse case scenario for a lazy object.
 
-If you really need to use `getRow()` and `getData()`, try to avoid the fallbacks by using a data source that implements them, especially `getData()`. Local data sources should always implement both since the implementations are truly trivial and performant. For example, `datasaur-local`'s implementations are simply `return this.data[y]` and `return this.data`, respectively.
+If you really need to use `getRow()` and `getData()`, consider using a data source that implements them, especially `getData()`. Local data sources with row-oriented data and named columns should _always_ implement both since the implementations are truly trivial and performant. For example, `datasaur-local`'s implementations are simply `return this.data[y]` and `return this.data`, respectively.
 
 ## `getData`
 
