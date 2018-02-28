@@ -6,7 +6,7 @@ This is the quickest & easiest, but is not typical of application development, m
 # clone the alpha branch
 git clone https://github.com/fin-hypergrid/core.git hypergrid
 cd hypergrid
-git checkout 3.0.0-alpha # fyi: this is a tag, not a branch
+git checkout alpha # you can also use a tag like 3.1.0-alpha to checkout specific version
 
 # install dependencies
 npm install
@@ -43,15 +43,15 @@ open index.html # caveat: open only works on the mac
 
 **Caveat:** As of this writing, Hypergrid 3.0.0 is in review and not yet published to npm. Not to worry, however. You can still install 3.0.0 as an npm module by using npm's github protocol and referring to the proper "commit-ish" in the fragment string. To facilitate this, I have put a (squashed) copy of the 3.0.0 pull request in an `alpha` branch. The commit you want is tagged as `v3.0.0-alpha`. Unfortunately, the following does not currently work (it hangs):
 ```bash
-npm install github:fin-hypergrid/core#v3.0.0-alpha
+npm install 'github:fin-hypergrid/core#alpha'
 ```
 The work-around is to skip this step but add the source string as a dependency to your package.json file:
 ```js
   "dependencies": {
-    "fin-hypergrid": "github:fin-hypergrid/core#v3.0.0-alpha"
+    "fin-hypergrid": "github:fin-hypergrid/core#alpha"
   }
 ```
-It'll get installed with the rest of your dependencies (if any) on the next step (`npm install`). (Incidentally, the "github:" part is optional; npm knows it's github just by virtue of it containing a slash `/` character.)
+It'll get installed with the rest of your dependencies (if any) on the next step (`npm install`). (Incidentally, the "github:" part is optional; npm knows it's github just by virtue of it containing a slash `/` character. Also, you can also use a tag like `v3.1.0-alpha` rather than branch `alpha`)
 
 ### Alternative # 2: Clone the repo from GitHub
 This example shows cloning the repo but not creating a build file (or the demo) but rather bundling Hypergrid together with your app. Alternative # 1 does pretty much the same thing and is simpler. As noted above (Alternative # 0), cloning the repo is not recommended unless you intend to be woking on Hypergrid itself. This is a needlessly complicated alternative compared to # 1.
@@ -59,7 +59,7 @@ This example shows cloning the repo but not creating a build file (or the demo) 
 # clone the alpha branch
 git clone https://github.com/fin-hypergrid/core.git hypergrid
 cd hypergrid
-git checkout 3.0.0-alpha # fyi: this is a tag, not a branch
+git checkout alpha # you can also use a tag like 3.1.0-alpha to checkout specific version
 
 # create an app
 mkdir ../app
