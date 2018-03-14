@@ -34,6 +34,12 @@ The main features of the 3.0.0 release are:
 
 ## Data model
 
+Hypergrid prior to v3 drove the data model, including instantiation, loading data (`setData`), transforming data (`reindex`, formerly `applyAnalytics`), _etc._
+
+The new approach is to present to Hypergrid a fully realized and managed data model, which can "drive" Hypergrid, where necessary through _data events._
+
+This is not as complicated or as big a change as it sounds. Hypergrid still supports to old methods; and there are only a handful of data events (so far).
+
 ### Externalized data model
 
 The Hypergrid data model object is now a fully externalized [_black box_](https://en.wikipedia.org/wiki/Black_box) object. Hypergrid makes no assumptions about the data source's design or implementation details, just so long as it conforms to the interface as defined on the [`dataModelAPI`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html) doc page.
