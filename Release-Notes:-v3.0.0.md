@@ -38,7 +38,7 @@ Hypergrid prior to v3 drove the data model, including instantiation, loading dat
 
 The new approach is to present to Hypergrid a fully realized and managed data model, which can "drive" Hypergrid, where necessary through _data events._
 
-This is not as complicated or as big a change as it sounds. Hypergrid still supports to old methods; and there are only a handful of data events (so far).
+This is not as complicated or as big a change as it sounds. Hypergrid still supports the old methods; and there are only a handful of data events (so far).
 
 ### Externalized data model
 
@@ -48,7 +48,7 @@ Formerly, `grid.behavior.dataModel` was an internal object that referenced an ex
 
 To read the following table, refer to the table Legend below it. Column **m<sup>3</sup>** summarizes the new data model interface requirements (as detailed on the [`dataModelAPI`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html) doc page) while the other columns compare grid, behavior, and dataModel API, version 2 _vs._ version 3:
 
-Method | g<sup>2</sup> | g<sup>3</sup> | b<sup>2</sup> | b<sup>3</sup> | m<sup>2</sup> | m<sup>3</sup>
+Method | g<sup>v2</sup> | g<sup>v3</sup> | b<sup>v2</sup> | b<sup>v3</sup> | m<sup>v2</sup> | m<sup>v3</sup>
 ---                |:-:|:-:|:-:|:-:|:-:|:-:
 `apply`            |   |   |   |   |   | o
 `click`            |   |   |   |   |   | o
@@ -78,8 +78,8 @@ Symbol | Meaning
 **g** | `var g = new Hypergrid(options)`
 **b** | `var b = g.behavior`
 **d** | `var m = b.dataModel`<br>_This will be the default data model when not provided in `options.dataModel`._
-<sup>2</sup> | Hypergrid version 2<br>_Note: Column **m<sup>2</sup>** refers to v2's internal `dataModel` object._
-<sup>3</sup> | Hypergrid version 3<br>_Note: Column **m<sup>3</sup>** refers to the v3 data model API for the now-external `dataModel` object._
+<sup>v2</sup> | Hypergrid version 2<br>_Note: **m<sup>v2</sup>** refers to v2's internal `dataModel` object._
+<sup>v3</sup> | Hypergrid version 3<br>_Note: **m<sup>v3</sup>** refers to the v3 data model API for the now-external `dataModel` object._
 &nbsp; | method is undefined
 • | method is defined
 d | method is deprecated as of 3.0.0 in favor of the data model version<br>_Still works but issues a console warning that it will be removed in a future version._
