@@ -34,15 +34,25 @@ The main features of the 3.0.0 release are:
 
 ## Data model
 
-Hypergrid prior to v3 drove the data model, including instantiation, loading data (`setData`), transforming data (`reindex`, formerly `applyAnalytics`), _etc._
+Hypergrid prior to v3 drove the data model: It instantiated the built-in data model, loaded it with data, updated its data, _etc._ In this approach, Hypergrid could make necessary rendering calls around the data model calls. 
 
-The new approach is to present to Hypergrid a fully realized and managed data model, which can "drive" Hypergrid, where necessary through _data events._
+The new approach is to present to Hypergrid a fully realized data model that can be managed independently, driving Hypergrid where necessary through certain logical _data events_ (such as `data-changed` or `schema-changed`), which Hypergrid responds to by making the necessary rendering calls.
 
-This is not as complicated or as big a change as it sounds. Hypergrid still supports the old methods; and there are only a handful of data events (so far).
+This is not as complicated or as big a change as it sounds. There are only a handful of data events (so far). And Hypergrid still supports the old methods although their use is now discouraged.
+
+Hypergrid always came with a built-in default behavior that controlled a built-in default data model. If an application needed an alternative data model, the intent was that the developer override the behavior. While easy enough to do if your fork the project, it was not at all easy to do at run-time.
+
+This was improved somewhat with version 1.3.0 which introduced a `Behavior` option, so now (at least in theory) an application could supply its own behavior. In practice this is hard to do because the behavior interface was never formally defined. Furthermore, the built-in behavior is split across an abstract class (`Behavior`) and an implementing class (formerly `JSON` but renamed in v3 to `Local`) and it was not immediately clear that only the implementing class should be overridden. The boundary between the two classes is vague; the defining difference is not obvious: That the `Local` class "owns" the `dataModel` class which should not be referenced outside this class. (It doesn't help that there are a few important exceptions to this rule.)
+
+To remedy this situation, we intend to publish the behavior interface. But before going there, we decided it would be more expedient for developers the continue to use the existing behavior and to publish instead the data model interface, which is where all the interesting action takes place. And with v3 we were able to strip it down to the bare essentials, making for a very light weight interface.
+
+Along with the new data model interface (described below), we are also introducing two new options with v3: `DataModel` (constructor) and `dataModel` (instance) for overriding the data model at run-time. This second option, `dataModel` is a live instance, turns out to be the more interesting of the two. It can be defined and managed directly by the application even before (as well as after) being handed to Hypergrid.
 
 ### Externalized data model
 
-The Hypergrid data model object is now a fully externalized [_black box_](https://en.wikipedia.org/wiki/Black_box) object. Hypergrid makes no assumptions about the data source's design or implementation details, just so long as it conforms to the interface as defined on the [`dataModelAPI`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html) doc page.
+The Hypergrid data model object is now a fully externalized [_black box_](https://en.wikipedia.org/wiki/Black_box) object. Although Hypergrid is still packaged with a default data model, ...
+
+Hypergrid makes no assumptions about the data source's design or implementation details, just so long as it conforms to the interface as defined on the [`dataModelAPI`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html) doc page.
 
 Formerly, `grid.behavior.dataModel` was an internal object that referenced an external object, `grid.behavior.dataModel.dataSource`. As of 3.0, there is no longer an internal data model object; `grid.behavior.dataModel` now references the external data model object directly.
 
@@ -50,25 +60,26 @@ To read the following table, refer to the table Legend below it. Column **m<sup>
 
 Method | g<sup>v2</sup> | g<sup>v3</sup> | b<sup>v2</sup> | b<sup>v3</sup> | m<sup>v2</sup> | m<sup>v3</sup>
 ---                |:-:|:-:|:-:|:-:|:-:|:-:
-`apply`            |   |   |   |   |   | o
-`click`            |   |   |   |   |   | o
-`getCell`          |   |   |   |   | • | o
-`getCellEditorAt`  | • | • | • | • | • | o
-`getColumnCount`   | • | • |   | • | • | o
-`getData`          |   |   | • | • | • | o
-`getMetadataStore` |   |   |   |   |   | o
-`getRowIndex`      |   |   |   |   |   | o
-`getRow`           | • | d | • | d | • | o
-`getRowCount`      | • | • | • | • | • | r
-`getRowMetadata`   |   |   |   |   |   | o
-`getSchema`        |   |   |   |   |   | r
-`getValue`         | • | • | • | • | • | r
-`isDrillDown`      |   |   |   |   |   | o
-`setMetadataStore` |   |   |   |   |   | o
-`setRow`           |   |   |   |   |   | o
-`setRowMetadata`   |   |   |   |   |   | o
-`setSchema`        |   |   |   |   |   | o
-`setValue`         | • | • | • | • | • | o
+`apply`            |   |   |   |   |   | O
+`click`            |   |   |   |   |   | O
+`getCell`          |   |   |   |   | • | O
+`getCellEditorAt`  | • | • | • | • | • | O
+`getColumnCount`   | • | • |   | • | • | O
+`getData`          |   |   | • | D | • | O
+`getMetadataStore` |   |   |   |   |   | O
+`getRowIndex`      |   |   |   |   |   | O
+`getRow`           | • | D | • | D | • | O
+`getRowCount`      | • | • | • | • | • | R
+`getRowMetadata`   |   |   |   |   |   | O
+`getSchema`        |   |   |   |   |   | R
+`getValue`         | • | • | • | • | • | R
+`isDrillDown`      |   |   |   |   |   | O
+`setData`          | • | • | • | • | • | O
+`setMetadataStore` |   |   |   |   |   | O
+`setRow`           |   |   |   |   |   | O
+`setRowMetadata`   |   |   |   |   |   | O
+`setSchema`        |   |   |   |   |   | O
+`setValue`         | • | • | • | • | • | O
 `schema` _(accessor)_ ||   |   | • |   |
 
 Legend:
@@ -82,13 +93,13 @@ Symbol | Meaning
 <sup>v3</sup> | Hypergrid version 3<br>_Note: **m<sup>v3</sup>** refers to the v3 data model API for the now-external `dataModel` object._
 &nbsp; | method is undefined
 • | method is defined
-d | method is deprecated as of 3.0.0 in favor of the data model version<br>_Still works but issues a console warning that it will be removed in a future version._
-r | data model implementation **r**equired
-o | data model implementation **o**ptional<br>_Fallback injected by Hypergrid if unimplemented._
+D | method is deprecated as of 3.0.0 in favor of the data model version<br>_Still works but issues a console warning that it will be removed in a future version._
+R | data model implementation **r**equired
+O | data model implementation **o**ptional<br>_Fallback injected by Hypergrid if unimplemented._<br>_Note that the fallback for `setData` is a no-op._
 
-The minimum requirement as outlined on that page is an object with three methods: `getRowCount()`, `getSchema()`, and `getValue(x, y)`.
+As indicated above (and outlined on the `dataModelAPI` page), a data model is an object with implementations of at least the  `getRowCount()`, `getSchema()`, and `getValue(x, y)`.
 
-This change isn't as dramatic as it sounds and is largely backwards compatible with the old `dataSource` external object
+This change isn't as dramatic as it sounds and is largely backwards compatible with the old `dataSource` external object.
 
 Comparison of old and new `grid.behavior.dataModel` object.
 
