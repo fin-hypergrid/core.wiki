@@ -52,7 +52,7 @@ git clone https://github.com/fin-hypergrid/core.git hypergrid
 cd hypergrid
 
 # If you are interested in the alpha branch:
-git checkout alpha # you can also use a tag like 3.1.0-alpha to checkout specific version
+git checkout alpha # you can also use a tag like 3.3.0-alpha to checkout specific version
 
 # create an app
 mkdir ../app
@@ -82,7 +82,7 @@ cd app
 echo '<body><script src="fin-hypergrid.js"></script>' > index.html
 echo '<script src="build.js"></script></body>' >> index.html
 ```
-2. From the browser, **Save** `https://fin-hypergrid.github.io/core/2.1.4/build/fin-hypergrid.js` to `app` folder<br>_For the v3 alpha, substitute `3.0.0-alpha` for `2.1.4`._
+2. From the browser, **Save** `https://fin-hypergrid.github.io/core/2.1.4/build/fin-hypergrid.js` to `app` folder<br>_For the v3 alpha, substitute `3.3.0-alpha` for `2.1.4`._
 3. From the browser, **Open** `index.html`
 
 ### Alternative # 4: Fork the repo
