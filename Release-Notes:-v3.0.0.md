@@ -39,6 +39,10 @@ The main features of the 3.0.0 release are:
 
 ## Data model
 
+The current code base assumes a data model API accessible through `grid.behavior.dataModel` that conforms to a certain minimum interface.
+
+### Background
+
 Hypergrid prior to v3 drove the data model: It instantiated the built-in data model, loaded it with data, updated its data, _etc._ In this approach, Hypergrid could make necessary rendering calls around the data model calls. 
 
 The new approach is to present to Hypergrid a fully realized data model that can be managed independently, driving Hypergrid where necessary through certain logical _data events_ (such as `data-changed` or `schema-changed`), which Hypergrid responds to by making the necessary rendering calls.
@@ -47,20 +51,19 @@ This is not as complicated or as big a change as it sounds. There are only a han
 
 Hypergrid always came with a built-in default behavior that controlled a built-in default data model. If an application needed an alternative data model, the intent was that the developer override the behavior. While easy enough to do if your fork the project, it was not at all easy to do at run-time.
 
-This was improved somewhat with version 1.3.0 which introduced `options.Behavior` so that (at least in theory) an application could supply its own behavior. In practice this is hard to do because the behavior interface was never formally defined. Furthermore, the built-in behavior is split across a base class (`Behavior`) and an implementing class (formerly `JSON` but renamed in v3 to `Local`) and it was not immediately clear that only the implementing class should be overridden. The boundary between the two classes is vague; the defining difference is not obvious: That the `Local` class "owns" the `dataModel` class which should not be referenced outside this class. (It doesn't help that there are a few important exceptions to this rule.)
+This was improved somewhat with version 1.3.0 which introduced an instantiation option `options.Behavior` so that an application could supply its own behavior. In practice this means extending the abstract base class `Behavior` (`require('fin-hypergrid/src/behaviors/Behavior')`). The built-in behavior, `Local`, does this. Any new behavior must implement all the methods implemented by `Local/index.js`.
 
-To remedy this situation, we intend to publish the behavior interface. But before going there, we decided it would be more expedient for developers the **continue to use the existing behavior and to publish instead the data model interface** which is where all the interesting action takes place. And with v3 we were able to strip it down to the bare essentials, making for a very light weight interface.
+The `Local` class "owns" and controls the `dataModel` class. Ideally, no references to `dataModel` should appear outside this class. However, the behavior interface is incomplete. While the `Local` behavior implements calls for the three "essential" data model methods, it only implements a few others. Most of these implementations merely forward their calls to `dataModel` anyway. For performance reasons, other Hypergrid modules call these (as well as the other data model methods not implemented by `Local`) directly.
 
-Along with the new data model interface (described below), we are also introducing two new instantiation options with v3 for overriding the data model at run-time:
+### Implementing a custom data model
+The primary design goal of version 3 is to define the data model interface so a custom data model could easily be implemented. Because the behavior interface is incomplete, we have found it to be more expedient to focus on the data model interface, which is where all the interesting custom action takes place anyway. We have stripped the data model down to three essentials, making for a very light weight interface. Developers will continue to use the `Local` behavior (or a descendant of `Local`) while supplying a custom data model through one of the new instantiaion options, new with version 3, to override the default data model at run-time:
 
 New Option | Description
 --- | ---
 `options.DataModel` | Custom data model class (constructor)
-`options.dataModel` | A custom data model object (typically a "live" class instance)
+`options.dataModel` | A custom data model object (live instance)
 
-This second option, `options.dataModel` (small "d") is probably the more useful of the two. It can be defined and managed directly by the application even before (as well as after) being handed to Hypergrid.
-
-`options.Behavior`, `options.DataModel`, and `options.dataModel` are passed to the `new Hypergrid(options)` constructor; or subsequently to `grid.setBehavior(options)` or `grid.behavior.setData(dataRows, options)`.
+This second option, `options.dataModel` (small "d") is probably the more useful of the two. It can be defined and managed directly by the application even before (as well as after) being handed to `new Hypergrid(options)`.
 
 ### Externalized data model
 
@@ -83,16 +86,16 @@ Method | g<sup>v2</sup> | g<sup>v3</sup> | b<sup>v2</sup> | b<sup>v3</sup> | m<s
 `getMetadataStore` |   |   |   |   |   | O
 `getRowIndex`      |   |   |   |   |   | O
 `getRow`           | • | • | • | • | • | O
-`getRowCount`      | • | • | • | • | • | R
+`getRowCount`      | • | • | • | • | E | E
 `getRowMetadata`   |   |   |   |   |   | O
-`getSchema`        |   |   |   |   |   | R
-`getValue`         | • | • | • | • | • | R
+`getSchema`        |   |   |   | * | E | E
+`getValue`         | • | • | • | • | E | E
 `isDrillDown`      |   |   |   |   |   | O
 `setData`          | • | • | • | • | • | O | `setData` fallback is a no-op
 `setMetadataStore` |   |   |   |   |   | O
 `setRow`           |   |   |   |   |   | O
 `setRowMetadata`   |   |   |   |   |   | O
-`setSchema`        |   |   |   |   |   | O
+`setSchema`        |   |   |   | * |   | O
 `setValue`         | • | • | • | • | • | O
 `schema`           |   |   |   | • |   |   | This is an accessor, not a method.
 
@@ -107,9 +110,10 @@ Symbol | Meaning
 <sup>v3</sup> | Hypergrid version 3<br>_Note: **m<sup>v3</sup>** refers to the v3 data model API for the now-external `dataModel` object._
 &nbsp; | method is undefined
 • | Method is defined
-R | **R**equired.<br>All data models _must_ implement these three methods.
+E | **E**ssentail.<br>All data models are required to implement these three methods.
 O | **O**ptional. implementation.<br>_A fallback is injected by Hypergrid core if unimplemented._
 I | **I**jected — Do not implement!<br>_Always injected by Hypergrid core. These two "hooks" may be overridden at run time to manipulate look & feel properties "on the fly" (including which cell renderer or editor to use)._
+* | The v3 behavior implements `getSchema` and `setSchema` as `schema` (getter/setter)
 
 In summary, the data model is an object with implementations of at least `getRowCount()`, `getSchema()`, and `getValue(x, y)`.
 
