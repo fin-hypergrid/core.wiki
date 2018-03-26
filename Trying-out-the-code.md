@@ -86,4 +86,4 @@ echo '<script src="build.js"></script></body>' >> index.html
 3. From the browser, **Open** `index.html`
 
 ### Alternative # 4: Fork the repo
-Not recommended.
+Not recommended for application development. Only fork the repo if you intend to contribute code.
