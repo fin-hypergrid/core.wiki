@@ -10,7 +10,7 @@
 The main features of the 3.0.0 release are:
 
 * [Data model](#data-model)
-  * [Behaviors and data model adapters](#behaviors and data model adapters)
+  * [Behaviors and data model adapters](#behaviors-and-data-model-adapters)
   * [Implementing a custom data model](#implementing-a-custom-data-model)
     * [Overriding the default data model](#overriding-the-default-data-model)
     * [Data model interface spec](#data-model-interface-spec)
