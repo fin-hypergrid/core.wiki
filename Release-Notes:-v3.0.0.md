@@ -36,6 +36,10 @@ The main features of the 3.0.0 release are:
 
 ## Data model
 
+> **TL;DR**
+> * `grid.behavior.dataModel` is no longer a built-in object; this property now references the external data model directly (previously referenced through `grid.behavior.dataModel.dataSource`, now deprecated).
+> * The external data model interface spec has been published as [_Data Model API_](https://github.com/fin-hypergrid/core/wiki/Data-Model-API). The interface has been stripped down to three essential methods: getSchema, getRowCount, and getValue).
+
 The current code base assumes a data model API accessible through `grid.behavior.dataModel` that conforms to a certain minimum interface.
 
 Hypergrid prior to v3 drove the data model: It instantiated the built-in data model, loaded it with data, updated its data, _etc._ In this approach, Hypergrid could make necessary rendering calls around the data model calls. 
