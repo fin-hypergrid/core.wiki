@@ -1,10 +1,4 @@
-NOTICE|
-:-:|
-This document is still a|
-**Work-in-Progress**|
-as of 2/26/2018|
-
-> **ADVISORY for those upgrading directly from Hypergrid v2.0:** Before reading the following **Hypergrid 3.0** release notes, it is essential to review [_Release Notes: v2.1.0_](https://github.com/fin-hypergrid/core/wiki/Release-Notes%3A-v2.1.0) from 13 Jan 2018, as well as the notes on the [_Releases_](https://github.com/fin-hypergrid/core/releases) page for the 2.1 patches:
+**ADVISORY for those upgrading directly from Hypergrid v2.0:** Before reading the following **Hypergrid 3.0** release notes, it is essential to review [_Release Notes: v2.1.0_](https://github.com/fin-hypergrid/core/wiki/Release-Notes%3A-v2.1.0) from 13 Jan 2018, as well as the notes on the [_Releases_](https://github.com/fin-hypergrid/core/releases) page for the 2.1 patches:
 * `2.1.2` (30 Jan 2018)
 * `2.1.3` (15 Feb 2018)
 * `2.1.4` (22 Feb 2018)
@@ -16,7 +10,10 @@ as of 2/26/2018|
 The main features of the 3.0.0 release are:
 
 * [Data model](#data-model)
-  * [Externalized data model](#externalized-data-model)
+  * [Behaviors and data model adapters](#behaviors and data model adapters)
+  * [Implementing a custom data model](#implementing-a-custom-data-model)
+    * [Overriding the default data model](#overriding-the-default-data-model)
+    * [Data model interface spec](#data-model-interface-spec)
   * [Data model events](#data-model-events)
 * [Schema](#schema)
   * [Schema dictionary](#schema-dictionary)
@@ -41,84 +38,46 @@ The main features of the 3.0.0 release are:
 
 The current code base assumes a data model API accessible through `grid.behavior.dataModel` that conforms to a certain minimum interface.
 
-### Background
-
 Hypergrid prior to v3 drove the data model: It instantiated the built-in data model, loaded it with data, updated its data, _etc._ In this approach, Hypergrid could make necessary rendering calls around the data model calls. 
 
-The new approach is to present to Hypergrid a fully realized data model that can be managed independently, driving Hypergrid where necessary through certain logical _data events_ (such as `data-changed` or `schema-changed`), which Hypergrid responds to by making the necessary rendering calls.
+The new approach is to present to Hypergrid a fully realized, independently managed data model, that can drive Hypergrid (rather than the other way around) by dispatching _data events_ (such as `fin-hypergrid-data-changed` or `fin-hypergrid-schema-changed`), which Hypergrid responds to by making the necessary internal calls.
 
-This is not as complicated or as big a change as it sounds. There are only a handful of data events (so far). And Hypergrid still supports the old methods although their use is now discouraged.
+### Behaviors and data model adapters
 
-Hypergrid always came with a built-in default behavior that controlled a built-in default data model. If an application needed an alternative data model, the intent was that the developer override the behavior. While easy enough to do if your fork the project, it was not at all easy to do at run-time.
+Each instantiated hypergrid object has an instance of a behavior object which in turn has an instance of a data model adapter object that wraps an external data model.
 
-This was improved somewhat with version 1.3.0 which introduced an instantiation option `options.Behavior` so that an application could supply its own behavior. In practice this means extending the abstract base class `Behavior` (`require('fin-hypergrid/src/behaviors/Behavior')`). The built-in behavior, `Local`, does this. Any new behavior must implement all the methods implemented by `Local/index.js`.
+Beginning with version 1.3.0, Hypergrid offered a `Behavior` constructor option to override the default behavior. The idea was, because the behavior instantiated the data model adapter and hosted the reference to it, replacing the behavior would let developers replace the data model. At least in theory. As it turned out, overriding the behavior was of little use. Although the behavior owned the data model reference, it did not have an exclusive on data model access; references to `behavior.dataModel` appear throughout the code base, not just in the default behavior.
 
-The `Local` class "owns" and controls the `dataModel` class. Ideally, no references to `dataModel` should appear outside this class. However, the behavior interface is incomplete. While the `Local` behavior implements calls for the three "essential" data model methods, it only implements a few others. Most of these implementations merely forward their calls to `dataModel` anyway. For performance reasons, other Hypergrid modules call these (as well as the other data model methods not implemented by `Local`) directly.
+The data model adapter concept is a good one, letting Hypergrid work with any kind of data model. However, with no easy way to override the default data model adapter without forking Hypergrid, the concept was rarely taken advantage of. There was also no published data model interface specification, a non-starter for most developers.
 
 ### Implementing a custom data model
-The primary design goal of version 3 is to define the data model interface so a custom data model could easily be implemented. Because the behavior interface is incomplete, we have found it to be more expedient to focus on the data model interface, which is where all the interesting custom action takes place anyway. We have stripped the data model down to three essentials, making for a very light weight interface. Developers will continue to use the `Local` behavior (or a descendant of `Local`) while supplying a custom data model through one of the new instantiaion options, new with version 3, to override the default data model at run-time:
 
-New Option | Description
---- | ---
-`options.DataModel` | Custom data model class (constructor)
-`options.dataModel` | A custom data model object (live instance)
+Version 3 addresses both the above problems as its primary design goals. It makes it easy to override the data model at [run-time](https://en.wikipedia.org/wiki/Run_time_(program_lifecycle_phase)). With version 3 we are publishing (for the first time) a formal data model interface spec.
 
-This second option, `options.dataModel` (small "d") is probably the more useful of the two. It can be defined and managed directly by the application even before (as well as after) being handed to `new Hypergrid(options)`.
+#### Overriding the default data model
 
-### Externalized data model
+Version 3 introduces a `DataModel` constructor option as well as a `dataModel` (small "d") instance option, either of which developers can use to override the default data model at run-time. This second option, `options.dataModel` (small "d") is probably the more useful of the two. It can be defined and managed directly by the application even before (as well as after) being handed to `new Hypergrid(options)`. Developers will continue to use the `Local` behavior (or a descendant of `Local`) while supplying a custom data model through one of these new instantiation options.
 
-The Hypergrid data model object is now a fully externalized [_black box_](https://en.wikipedia.org/wiki/Black_box) object. Although Hypergrid is still packaged with a default data model, ...
+But notice we have dropped the term _data model adapter_ here for _data model._ Version 3 eliminates the adapter layer entirely. Formerly, `grid.behavior.dataModel` was an internal object that referenced an external object, `grid.behavior.dataModel.dataSource` and made certain assumptions about the structure and behavior of that external object.
 
-Hypergrid makes no assumptions about the data source's design or implementation details, just so long as it conforms to the interface as defined on the [`dataModelAPI`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html) doc page.
+As of 3.0, there is no longer an internal data model object. Hypergrid's existing calls to methods of `grid.behavior.dataModel`, which previously called the data model adapter, now call the external data model directly.
 
-Formerly, `grid.behavior.dataModel` was an internal object that referenced an external object, `grid.behavior.dataModel.dataSource`. As of 3.0, there is no longer an internal data model object; `grid.behavior.dataModel` now references the external data model object directly.
+While an adapter is a useful concept, having this extra layer of indirection as a permanent and necessary part of the Hypergrid design is unnecessary. Applications with alien data model interfaces will wrap them in their own custom adapters before handing them to Hypergrid (which is very likely how developers have been solving this problem up to now anyway).
 
-To read the following table, refer to the table Legend below it. Column **m<sup>3</sup>** summarizes the new data model interface requirements (as detailed on the [`dataModelAPI`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html) doc page) while the other columns compare grid, behavior, and dataModel API, version 2 _vs._ version 3:
+This "external" data model will actually be either the included default data model or an alternative supplied by the application using one of the options above. In any case, Hypergrid no loner makes any assumptions about the data model's internal design or implementation details, now seeing it as a [_black box_](https://en.wikipedia.org/wiki/Black_box) object that conforms to the interface.
 
-Method | g<sup>v2</sup> | g<sup>v3</sup> | b<sup>v2</sup> | b<sup>v3</sup> | m<sup>v2</sup> | m<sup>v3</sup> | Notes
----                |:-:|:-:|:-:|:-:|:-:|:-:|---
-`apply`            |   |   | • | • | • | O | Implemented as `reindex` on `behavior` object
-`click`            |   |   |   |   |   | O
-`getCell`          |   |   |   |   | I | I
-`getCellEditorAt`  | • | • | • | • | I | I
-`getColumnCount`   | • | • |   | • | • | O
-`getData`          |   |   | • | • | • | O
-`getMetadataStore` |   |   |   |   |   | O
-`getRowIndex`      |   |   |   |   |   | O
-`getRow`           | • | • | • | • | • | O
-`getRowCount`      | • | • | • | • | E | E
-`getRowMetadata`   |   |   |   |   |   | O
-`getSchema`        |   |   |   | * | E | E
-`getValue`         | • | • | • | • | E | E
-`isDrillDown`      |   |   |   |   |   | O
-`setData`          | • | • | • | • | • | O | `setData` fallback is a no-op
-`setMetadataStore` |   |   |   |   |   | O
-`setRow`           |   |   |   |   |   | O
-`setRowMetadata`   |   |   |   |   |   | O
-`setSchema`        |   |   |   | * |   | O
-`setValue`         | • | • | • | • | • | O
-`schema`           |   |   |   | • |   |   | This is an accessor, not a method.
+#### Data model interface spec
 
-Legend:
+We have stripped the data model down to its bare minimum, making for a very light-weight interface.
 
-Symbol | Meaning
-:-: | ---
-**g** | `var g = new Hypergrid(options)`
-**b** | `var b = g.behavior`
-**m** | `var m = b.dataModel`<br>_This will be set to the default data model when not provided in `options.dataModel`._
-<sup>v2</sup> | Hypergrid version 2<br>_Note: **m<sup>v2</sup>** refers to v2's internal `dataModel` object._
-<sup>v3</sup> | Hypergrid version 3<br>_Note: **m<sup>v3</sup>** refers to the v3 data model API for the now-external `dataModel` object._
-&nbsp; | method is undefined
-• | Method is defined
-E | **E**ssentail.<br>All data models are required to implement these three methods.
-O | **O**ptional. implementation.<br>_A fallback is injected by Hypergrid core if unimplemented._
-I | **I**jected — Do not implement!<br>_Always injected by Hypergrid core. These two "hooks" may be overridden at run time to manipulate look & feel properties "on the fly" (including which cell renderer or editor to use)._
-* | The v3 behavior implements `getSchema` and `setSchema` as `schema` (getter/setter)
+The v3 external data model is an object that implements at least the three required methods `getRowCount()`, `getSchema()`, and `getValue(x, y)`.
 
-In summary, the data model is an object with implementations of at least `getRowCount()`, `getSchema()`, and `getValue(x, y)`.
+For the v3 data model interface specification, please see:
+* [_Data Model API_](https://github.com/fin-hypergrid/core/wiki/Data-Model-API) wiki page, which references the…
+* [DataModel](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html) Interface jsdoc page.
 
 ### Data model events
-\[Content needed.]
+Please see the [Events](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/dataModelAPI.html#event:fin-hypergrid-data-changed) section of the API doc for a list of data model events.
 
 ## Properties
 
