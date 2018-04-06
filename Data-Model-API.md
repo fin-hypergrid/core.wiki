@@ -111,8 +111,8 @@ On receipt, Hypergrid performs some internal actions before triggering grid even
 * [fin-hypergrid-schema-changed](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#event:fin-hypergrid-schema-changed)
 * [fin-hypergrid-data-changed](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#event:fin-hypergrid-data-changed)
 * [fin-hypergrid-data-shape-changed](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#event:fin-hypergrid-data-shape-changed)
-* [fin-hypergrid-data-apply](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#event:fin-hypergrid-data-apply)
-* [fin-hypergrid-data-applied](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#event:fin-hypergrid-data-applied)
+* [fin-hypergrid-data-prereindex](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#event:fin-hypergrid-data-prereindex)
+* [fin-hypergrid-data-postreindex](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#event:fin-hypergrid-data-postreindex)
 
 ## Example
 
