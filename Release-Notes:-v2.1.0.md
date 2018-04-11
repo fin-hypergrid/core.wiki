@@ -31,6 +31,7 @@ These new properties add the ability to _independently_ style horizontal and ver
 * `gridLinesVColor` — Color of vertical grid lines. 
 
 Notes:
+* These are adjuncts to the existing boolean "enable" properties, `gridLinesH` and `gridLinesV`.
 * The default values for these properties are functionally equivalent to the default values for the legacy `lineWidth` and `lineColor` properties.
 * These legacy `lineWidth` and `lineColor` properties, which these new properties are intended to replace, are still supported and function as follows:
    * `lineWidth` sets both `gridLinesHWidth` _and_ `gridLinesVWidth` to the same value but gets only `gridLines.horizontal.width`.
