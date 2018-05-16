@@ -107,7 +107,7 @@ Note that grids are unaffected when a currently applied theme is re-registered w
 #### Unregistering themes
 As of Hypergrid 3.0.0, themes can be unregistered.
 
-To unregister a theme:
+To unregister a theme, use one of the following overloads of `registerTheme`:
 ```js
 Hypergrid.registerTheme(themeName); // as of 3.0.0
 ```
@@ -115,7 +115,7 @@ To unregister all themes:
 ```js
 Hypergrid.registerThemes(); // as of 3.0.0
 ```
-Note that grids are unaffected when a currently applied theme is unregister.
+Note that grids are unaffected when a currently applied theme is unregistered.
 
 #### Applying named themes
 Named themes are applied by `applyTheme` similarly to the way explicit theme objects were, except now we provide a theme _name_ rather than an theme _object_:
