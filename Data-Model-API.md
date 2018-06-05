@@ -50,7 +50,11 @@ Although all methods are technically overridable, the two labeled as such above,
 
 ### Optional API without default implementations
 
-The following API methods are optional. Hypergrid does _not_ inject fallbacks for these. If your application wants to call these directly, you must implement them. Note in the following the circumstances under which Hypergrid will call them:
+The following API methods are optional. Hypergrid does _not_ inject fallbacks for these. They are only called by Hypergrid under certain circumstances, as noted below.
+
+#### Optional API called conditionally
+
+If your application wants to call the following methods directly, you must implement them.
 
 _Click the links for API details:_
 * [`setData`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#setData)<br>
@@ -62,8 +66,17 @@ _Click the links for API details:_
 
 _\* These options are accepted by the `Hypergrid()` constructor, `grid.setData()`, and `behavior.setData()`._
 
+### Optional Lazy loading API
+
+The following API methods implement lazy loading and are optional. For performance reasons, to avoid computing the calling arguments, Hypergrid checks for implementation before calling these.
+
+* [`fetchData`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#fetchData)<br>
+    Called by Hypergrid when implemented with a list of cell regions required by the next render and a callback to tell Hypergrid when the data has arrived.
+* [`gotData`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#gotData)<br>
+    Called by Hypergrid when implemented with a list of cell regions required by the next render. Checks to see if the requested data are available. This method is needed because due to latency issues, fetches may overlap, finishing in a different order in which they were called.
+
 ### Supplemental API
-The following API methods add/remove/modify rows. These methods are not called by Hypergrid. The API is therefore
+The following API methods add/remove/modify rows. These methods are not called by Hypergrid. This API is therefore just a suggestion.
 _Click the links for proposed API details:_
 * [`addRow`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#addRow)
 * [`delRow`](https://fin-hypergrid.github.io/core/3.0.0-alpha/doc/DataModel.html#delRow)
@@ -182,7 +195,7 @@ Or, for a hypothetical `DataModel` constructor:
 Obect.setPrototypeOf(DataModel.prototype, DatasaurBase.prototype);
 ```
 
-But the usual practice when working with Hypergrid data models is to use `DatasaurBase.extend` (modeled after [`Backbone.Model.extend`](http://backbonejs.org/#Model-extend).
+But the usual practice when working with Hypergrid data models is to use `DatasaurBase.extend` (functionally similar to [`Backbone.Model.extend`](http://backbonejs.org/#Model-extend).
 
 For example, `DatasaurLocal`, the default data model that comes with Hypergrid, [does this](https://github.com/fin-hypergrid/datasaur-local/blob/master/index.js#L24).
 
