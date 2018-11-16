@@ -1,3 +1,5 @@
+As of v3.2.0, Hypergrid supports SVG images.
+
 ### Abstract
 * Hypergrid can use SVG images as icons to be painted into the grid.
 * Hypergrid themes SVG image data along with the grid so a single set of icons can serve all themes.
