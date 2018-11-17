@@ -1,5 +1,11 @@
 As of v3.2.0, Hypergrid supports SVG images.
 
+### Contents
+* [Abstract](#abstract)
+* [Background](#background)
+* [Adding and theming SVGs](#adding-and-theming-svgs)
+* [Examples](#examples)
+
 ### Abstract
 * Hypergrid can use SVG images as icons to be painted into the grid.
 * Hypergrid themes SVG image data along with the grid so a single set of icons can serve all themes.
@@ -15,7 +21,7 @@ As of v3.2.0, Hypergrid supports SVG images.
 ### Adding and theming SVGs
 The new approach is to create one set of icons with SVG and theme them by setting `stroke` and `fill` CSS style properties to colors from the theme object. The properties are typically set on the image's root `<svg>` element; however custom "prop setters" can set perform more complex operations on the image, including setting `style.stroke` and `style.fill` on _any_ descendant node within the SVG node tree, or any node property, _etc._
 
-> TL;DR You can now safely add SVG images for drawing icons in grid cells. Those images will now be automatically themed _along with_ the grid. A new option flags the added image to be maintained in parallel in a  CSS class for use in DOM decoration around the grid or in grid cell editors (which are implemented in DOM, not canvas as with the grid); and that class will be themed along with the image when the grid is themed with `fin.Hypergrid.applyTheme(theme)`.
+> TL;DR You can now safely add SVG images for drawing icons in grid cells. Those images will now be automatically themed _along with_ the grid (`Hypergrid.applyTheme(theme)`). A new option flags the added image to be maintained in parallel in a CSS class for use in DOM decoration around the grid or in grid cell editors (which are implemented in DOM, not canvas as with the grid); and that class will be themed along with the image when the grid is themed. See [examples](#examples).
 
 To use this new feature, read all of the following carefully:
 
@@ -27,3 +33,6 @@ To use this new feature, read all of the following carefully:
 * The `add` method now accepts two additional parameters for a total of four parameters: `function add(name, image, setSvgProps, styles) { ... }` The last two parameters are new and are both optional.
    * **[`setSvgProps`](https://github.com/joneit/svg-themer/blob/master/README.md#svgthemersetsvgpropstheme)** — New optional 3rd parameter. Function to custom theme the SVG, if for example, you needed to set `stroke` and `fill` on descendant nodes, or needed to theme with more colors, _etc._ Click the link for more info. The [default implementation](https://github.com/joneit/svg-themer/blob/master/index.js#L32-L36) for `setSvgProps` is is very simple. You can however override it with a custom implementation before calling `add`.
    * **`styles`** — New optional 4th parameter (or 3rd if `setSvgProps` parameter omitted). It creates CSS rule(s) which it places into a custom stylesheet. If given as `true` (or an empty array), it will create a single rule with a `background-image` property containing the image data in a CSS `url(data:image/svg+xml)` construct. The rule is named `.hypergrid-background-image-name` (where `name` is the name passed to `add`). If not empty, the array is a list of property names for which to create similar rules. The rules also contain `width` and `height` properties so you can create multiple "normalized" `<div class="hypergrid-background-image-name"></div>` elements for use in DOM (that all reference the same data), such as in cell editors. The conceit here is that this rule will get themed along with the SVG members of `images`.
+
+### Examples
+_[This section needs to be written.]_
