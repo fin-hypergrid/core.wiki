@@ -196,7 +196,7 @@ Make sure the image is loaded. (For example, by waiting for the image's or the w
 
 ```javascript
 // register the image under the name "tricon"
-imageRegistry.tricon = document.getElementById('triangle-icon');
+imageRegistry.add('tricon', document.getElementById('triangle-icon'));
 ```
 
 ### Method B: Raw image data
@@ -208,8 +208,12 @@ Once you have the data, to register the image under the name "tricon" for exampl
 ```javascript
 var img = new Image();
 img.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAECAYAAABcDxXOAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAadEVYdFNvZnR3YXJlAFBhaW50Lk5FVCB2My41LjExR/NCNwAAABpJREFUGFdjgIL/eDAKIKgABggqgAE0BQwMAPTlD/Fpi0JfAAAAAElFTkSuQmCC';
-imageRegistry.tricon = img;
+imageRegistry.add('tricon', img);
 ```
+
+## SVG images
+
+Images may derive from SVG data, which has the advantage that it is fully themeable. See the [_Themeable Images_](https://github.com/fin-hypergrid/core/wiki/Themeable-Images) wiki for details.
 
 ## Built-in images
 
