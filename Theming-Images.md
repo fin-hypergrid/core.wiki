@@ -35,4 +35,6 @@ To use this new feature, read all of the following carefully:
    * **`styles`** — New optional 4th parameter (or 3rd if `setSvgProps` parameter omitted). It creates CSS rule(s) which it places into a custom stylesheet. If given as `true` (or an empty array), it will create a single rule with a `background-image` property containing the image data in a CSS `url(data:image/svg+xml)` construct. The rule is named `.hypergrid-background-image-name` (where `name` is the name passed to `add`). If not empty, the array is a list of property names for which to create similar rules. The rules also contain `width` and `height` properties so you can create multiple "normalized" `<div class="hypergrid-background-image-name"></div>` elements for use in DOM (that all reference the same data), such as in cell editors. The conceit here is that this rule will get themed along with the SVG members of `images`.
 
 ### Examples
-_[This section needs to be written.]_
+Please see [`svg-themer`](https://github.com/joneit/svg-themer) for general information about theming SVG images and the optional `setSvgProps` prop setter functions.
+
+_[Need some examples of `images.add` and `images.setTheme`.]_
