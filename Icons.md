@@ -10,23 +10,24 @@ The default cell renderer, the included `SimpleCell` cell renderer, optionally r
 
 Images can be specified to `SimpleCell` in one of two ways:
 
-0. _Programmatically_ with `Image` objects
-0. _Declaratively_ with registered image names
+1. _Programmatically_ with `Image` objects
+2. _Declaratively_ with registered image names
 
 ### Specifying an image programmatically
 
-Normally, the data for a cell contains a single value to be formatted and displayed. This value is passed to the cell renderer as `config.value`. If `SimpleCell` is passed an array instead of a scalar value, it interprets it as an _image triplet,_ a 3-element array containing optional images to display left, right, center, as follows:
+Normally, the data for a cell contains a single value to be formatted and displayed. This value is passed to the cell renderer as `config.value`. If `SimpleCell` is passed an array instead of a scalar value, it interprets it as an _image triplet,_ a 3-element array as follows:
 
-1. Left icon
-   * `Image` object - Renders the image into the cell, left-aligned
-   * `null` or `undefined` to render nothing on the left side of the cell
-2. Center icon or display value
+1. One of:
+   * `Image` object — Renders the image into the cell, left-aligned
+   * falsy value — to render nothing on the left side of the cell
+2. One of:
    * `Image` object - Renders the image into the cell, center-aligned
-   * A stringifiable value - Value is (optionally formatted and) rendered into the cell, aligned as per the cell's `halign` property. _(Note that calculator functions are not permitted here.)_
-   * `null` or `undefined` - Renders nothing into the center of the cell
-3. Right icon
-   * `Image` object - Renders the image into the cell, right-aligned
-   * `null` or `undefined` - Renders nothing on the right side of the cell
+   * A function returning a stringifiable value - Value is formatted per cell's localizer (`format` property) and rendered into the cell, aligned per cell's `halign` property
+   * A stringifiable value - Value is formatted per cell's localizer (`format` property) and rendered into the cell, aligned per cell's `halign` property
+   * Otherwise renders nothing into the center of the cell
+3. One of:
+   * `Image` object — Renders the image into the cell, right-aligned
+   * falsy value — Renders nothing on the left side of the cell
 
 There are three ways the cell value can become such an image triplet.
 
@@ -71,7 +72,9 @@ dataModel.getCell = function(config, rendererName) {
 
 The reference to `config.value` above assumes it is not already a triplet, a fair assumption to make when you are in control of the data.
 
-Note that `getCell` is called for every cell, not just data cells, which provides the opportunity to set images on metadata cells (_e.g.,_ headers). For example, when the optional row numbers are turned on, Hypergrid automatically generates an additional column displayed to the left of all the other columns. The cells in this column for each data row contain a checkbox image + a data row number. To make the checkbox follow the row number rather than the other way around:
+Note that `getCell` is called for every cell, not just data cells, which provides the opportunity to set images on metadata cells (_e.g.,_ headers).
+
+For example, when the optional row checkboxes and/or numbers are turned on, Hypergrid automatically generates the row header column, an additional column displayed to the left of all the other columns. The cells in this column for each data row contain a checkbox image + a data row number. To make the checkbox follow the row number rather than the other way around:
 
 ```javascript
 grid.behavior.dataModel.getCell = function(config, rendererName) {
@@ -83,7 +86,7 @@ grid.behavior.dataModel.getCell = function(config, rendererName) {
 }
 ```
 
-(In earlier versions of Hypergrid, `config.value` was already set to a triplet by the grid renderer for these cells. Subsequent versions moved this logic dealing with triplets out of the grid renderer and into the `leftIcon` property getter on the row handle properties object.)
+(Normally, without the above getCell logic, the row header checkboxes use the declarative method discussed below. The above code will override that and use the programmatic method because the SimpleCell cell renderer gives preference to the programmatic method of determining icons over the declarative method.)
 
 ### Specifying an image declaratively
 
@@ -101,7 +104,7 @@ Specify an image in one or more of the following properties:
 
 #### Icon property values
 
-The values must be registered image names. (See _Image registry_ below.) For example, to set the right-side icon to an image registered as "triangle":
+The values are registered image names. (See _Image registry_ below.) For example, to set the right-side icon to an image registered as "triangle":
 
 ```javascript
 // get a reference to the column properties object
@@ -135,7 +138,7 @@ Object.defineProperty(columnProps, 'rightIcon', iconDescriptor);
 
 The execution context (the `this` value) for property getters is the relevant properties object itself, which will include at render time additional properties added by the renderer, such as `value` in the above.
 
-Remember that the icon properties are strings containing registered image _names_ (unlike the image triplet elements described above which are actual `Image` _objects_).
+Remember that the icon properties are strings containing registered image _names_ — unlike the image triplet elements described above which are _references_ to actual `Image` objects.
 
 ##### Self-defeating setter
 
@@ -179,13 +182,13 @@ This approach gets the data directly from an image file loaded with the page res
 
 ```javascript
 // if using the fin-hypergrid.js build
-var imageRegistry = fin.Hypergrid.images;
+var imageRegistry = fin.Hypergrid.require('fin-hypergrid/images');
 
 // if using the fin-hypergrid npm module
 var imageRegistry = require('fin-hypergrid/images');
 ```
 
-The image registry is merely a JavaScript hash of `window.Image` objects.
+The image registry is merely a JavaScript hash of `Image` objects.
 
 #### Step 3: Register the image for SimpleCell use
 
@@ -254,14 +257,14 @@ One way to eliminate the row handle column's checkboxes entirely might be to del
 rowHeaderProps.leftIcon = '';
 ```
 
-This works because the property is defined with a [_self-defeating setter_](self-defeating-setter).
-
-Another way would be to delete the images from the registry (although that would render them unusable for any other purpose thereafter):
+Another way would be to delete the images from the registry (although that would render them unusable thereafter):
 
 ```javascript
 delete imageRegistry.checked;
 delete imageRegistry.unchecked;
 ```
+
+**Update:** While the above examples will work, be aware that (as of v2.1.0) the boolean `rowHeaderCheckboxes` property can be used to hide just the checkboxes from the row headers; and the boolean `rowHeaderNumbers` property can be used to hide just the row numbers. The boolean property `showRowNumbers` is now a setter that sets both of the first two properties; and a getter that returns truthy if either is truthy.
 
 ### Image size
 
