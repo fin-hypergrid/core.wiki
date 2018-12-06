@@ -49,7 +49,23 @@ grid.setValue(gridColumn, gridRow, BMI); // grid coordinates
 
 ### Column calculators
 
-Define a column's `calculator` _property_ with a reference to a calculator function. This affects all cells in the column.
+Define a column's `calculator` _property_ with a reference to a calculator function, which affects all cells in the column:
+```js
+myGrid.setColumnProperties(idx, { calculator: 'myCalc' });
+
+// Alternatively:
+var myColumn = myGrid.behavior.getColumn(columnIndex);  // or .columns[columnName]
+myColumn.properties.calculator = 'myCalc';
+// or the short-hand:
+myColumn.calculator = 'myCalc';
+```
+
+Hypergrid maintains a `calculators` registry which is persisted on save state along with all grid, column, and cell properties. The purpose of the registry is to normalize function objects. To facilitate this, whenever you set a column's `calculator` property to a named function, the registry is is checked first for a function of that name and if found that function is used instead. Once a function is in the registry, you can simply refer to it by name:
+```js
+myColumn.properties.calculator: function myFunc(dataRow, columnName) {...};
+myColumn.properties.calculator: 'myFunc'
+```
+If you set it to an anonymous function, it still achieves normalization by using the stringified function as the registry key. (Naming obviously is better!) See [**`calculator` setter overloads**](#calculator-setter-overloads), below, for a full reference on this. 
 
 Note that the `calculator` property is an exception to the usual property pattern described in the [*_Properties_*](Properties) wiki. The `calculator` property is one of several column-only properties which cannot be defined directly on a cell properties object or the grid properties object.
 
@@ -69,31 +85,41 @@ To facilitate code normalization and avoid creating many copies of the same func
 
 Thus, stringified functions can be persisted directly in a cell value in the data JSON object; or in a column's `calculator` property in a meta-data JSON object; or in a function registry JSON object. To help expand (create) functions from their stringified representations, Hypergrid includes a `toFunction` function (`fin-hypergrid/src/lib/toFunction`). This function will automatically be invoked when setting a column's `calculator` property, when the setter's R-value is a string. (R-values that are already functions are just passed through.)
 
-## Alternate data models
+## `calculator` setter overloads
+The `calculator` property setter is overloaded for any of the following use cases:
+1. Registered function name
+   * Function is dereferenced from the calculators registry
+2. _Anonymous_ stringified function
+   * The string is functionified (inflated into an actual function object)
+   * The function is registered (if not already in the registry) using the _entire function string_ as the registry key
+   * Regisgtering the function normalizes other references to it, _i.e.,_ other references to the identical function string will not be individually functionified but will use the function in the registry
+3. _Named_ stringified function
+   * The string is functionified
+   * The function is registered (if not already in the registry) using the _function name_ as the registry key
+   * Registering the function normalizes other references to it, _i.e.,_ referenced either with a function string using the same name (the first such function definition is the one that is registered) or simply by name (use case 1 above)
+4. Actual function object
+   * The function object is stringified and then treated as use case 2 or 3 above as the case may be.
+   * Note that this process strips the function of its execution context, which would be lost anyway when state is persisted (serialized). _For a work-around if context is needed, see [the next section](#calculators-with-context)._
 
-When you have a data model that is not row-oriented (does not have data row objects already formed), we suggest for performance reasons that rather than constructing such a hash on every call to `getRow()` which would be prohibitively expensive, especially for data sets with large amounts (hundreds) of columns, that an object with getters for each field be returned instead. For example, if you have such an alternate data source (let's call it `YourAlternateDataSource`), your `getRow()` method might work something like this:
+## Calculators with context
+Calculator functions lose their execution contexts when they are set. The reason for this is that the calculator functions are meant to be serializable to facilitate persisting state. They are re-inflated when state is reloaded. We don't allow calculators to have their own context because the context cannot be serialized.
 
-```javascript
-// NOTE: This is untested code.
+### Work-around
 
-YourAlternateDataSource.prototype.setFields(fields) {
-    . . .
-   row = new Row(fields);
+> **CAVEAT**: The following work-around will create a calculator that depend on its execution context. Saving state will not persist the context of such calculator functions. On reloading the state from persistent storage, the context will have been lost and you will need to programmatically recreate the functions using the same method described below.
+
+"Manually" add your calculator function (with its context intact) to the `calculators` registry and reference that calculator _by name_ in a `calculator` property:
+```js
+function sumCalculatorFactory(cols) {
+    return function (dataRow, columnName) {
+        var result = 0;
+        cols.forEach(each => {result += dataRow[each]});
+        return result;
+    }
 };
 
-DataSourceColumn.prototype.getRow(rowIndex) {
-    row.rowIndex = rowIndex;
-    return row;
-}
+var calculatorsRegistry = myGrid.properties.calculators = myGrid.properties.calculators || {};
+calculatorsRegistry.totalIncome = sumCalculatorFactory(['passiveIncome', 'earnedIncome']);
 
-function Row(fields) {
-    this.rowIndex = 0;
-    fields.forEach(function(fieldName, columnIndex) {
-        Object.defineProperty(Row.prototype, fieldName, {
-            get: function() {
-                return column[columnIndex][this.rowIndex];
-            }
-        });
-    });
-}
+myGrid.behavior.columns.income.properties.calculator = 'totalIncome';
 ```
