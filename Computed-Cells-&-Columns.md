@@ -92,7 +92,7 @@ The `calculator` property setter is overloaded for any of the following use case
 2. _Anonymous_ stringified function
    * The string is functionified (inflated into an actual function object)
    * The function is registered (if not already in the registry) using the _entire function string_ as the registry key
-   * Regisgtering the function normalizes other references to it, _i.e.,_ other references to the identical function string will not be individually functionified but will use the function in the registry
+   * Registering the function normalizes other references to it, _i.e.,_ other references to the identical function string will not be individually functionified but will use the function in the registry
 3. _Named_ stringified function
    * The string is functionified
    * The function is registered (if not already in the registry) using the _function name_ as the registry key
